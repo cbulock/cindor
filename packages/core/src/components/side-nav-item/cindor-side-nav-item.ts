@@ -58,7 +58,7 @@ export class CindorSideNavItem extends LitElement {
 
     .toggle:focus-visible,
     .item:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
     }
 

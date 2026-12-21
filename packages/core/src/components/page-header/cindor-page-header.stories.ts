@@ -7,9 +7,9 @@ const meta = {
       description="Track deployment health, incidents, and pending approvals without leaving the current page."
     >
       <cindor-breadcrumbs slot="breadcrumbs">
-        <a href="/">Home</a>
-        <a href="/workspaces">Workspaces</a>
-        <a href="/releases">Releases</a>
+        <li><a href="/">Home</a></li>
+        <li><a href="/workspaces">Workspaces</a></li>
+        <li><a href="/releases">Releases</a></li>
       </cindor-breadcrumbs>
       <cindor-badge slot="meta" tone="accent">Production</cindor-badge>
       <cindor-badge slot="meta">12 services</cindor-badge>

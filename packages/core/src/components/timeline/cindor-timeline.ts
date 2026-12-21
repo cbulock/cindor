@@ -12,7 +12,7 @@ export class CindorTimeline extends LitElement {
       color: var(--fg);
     }
 
-    ol {
+    [role="list"] {
       position: relative;
       display: grid;
       gap: 0;
@@ -32,6 +32,6 @@ export class CindorTimeline extends LitElement {
   `;
 
   protected override render() {
-    return html`<ol part="list"><slot></slot></ol>`;
+    return html`<div role="list" part="list"><slot></slot></div>`;
   }
 }

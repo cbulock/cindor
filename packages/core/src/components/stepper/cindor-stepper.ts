@@ -90,7 +90,7 @@ export class CindorStepper extends LitElement {
     }
 
     button.control:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       border-radius: var(--radius-lg);
       box-shadow: var(--ring-focus);
     }

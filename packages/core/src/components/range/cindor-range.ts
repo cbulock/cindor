@@ -4,6 +4,24 @@ import { live } from "lit/directives/live.js";
 import { FormAssociatedElement } from "../shared/form-associated-element.js";
 import { bridgeNativeEvent } from "../shared/native-events.js";
 
+// Keep engine-specific pseudo-elements in separate rules. Native themes revert to UA styling.
+const trackStyles = css`
+  height: var(--cindor-range-track-height, revert);
+  border: var(--cindor-range-border, revert);
+  border-radius: var(--cindor-range-radius, revert);
+  box-shadow: var(--cindor-range-track-shadow, revert);
+`;
+
+const thumbStyles = css`
+  inline-size: var(--cindor-range-thumb-size, revert);
+  block-size: var(--cindor-range-thumb-size, revert);
+  border: var(--cindor-range-border, revert);
+  border-radius: var(--cindor-range-radius, revert);
+  background: var(--cindor-range-thumb-background, revert);
+  box-shadow: var(--cindor-range-thumb-shadow, revert);
+  filter: var(--cindor-pixel-glow, revert);
+`;
+
 /**
  * @fires {Event} input - Fired as the value changes through user interaction.
  * @fires {Event} change - Fired when the user commits a value change.
@@ -23,102 +41,49 @@ export class CindorRange extends FormAssociatedElement {
       box-sizing: border-box;
       width: 100%;
       accent-color: var(--accent);
+      appearance: var(--cindor-range-appearance, revert);
+      height: var(--cindor-range-height, revert);
+      background: var(--cindor-range-background, revert);
+      cursor: var(--cindor-range-cursor, revert);
     }
 
-    :host-context([data-theme='retro']) input,
-    :host-context([data-theme='retro-light']) input {
-      appearance: none;
-      -webkit-appearance: none;
-      height: 20px;
-      background: transparent;
-      cursor: pointer;
+    input::-webkit-slider-runnable-track {
+      ${trackStyles}
+      background: linear-gradient(
+        to right,
+        currentColor 0 var(--cindor-range-progress),
+        color-mix(in srgb, currentColor 16%, transparent) var(--cindor-range-progress) 100%
+      ) 0 0 / var(--cindor-range-fill-size, 0 0) no-repeat;
     }
 
-    :host-context([data-theme='retro']) input::-webkit-slider-runnable-track,
-    :host-context([data-theme='retro-light']) input::-webkit-slider-runnable-track {
-      height: 8px;
-      border-radius: 0;
-      background:
-        linear-gradient(
-          to right,
-          currentColor 0 var(--cindor-range-progress),
-          color-mix(in srgb, currentColor 16%, transparent) var(--cindor-range-progress) 100%
-        );
-      box-shadow: inset 0 0 0 2px currentColor;
+    input::-webkit-slider-thumb {
+      ${thumbStyles}
+      appearance: var(--cindor-range-appearance, revert);
+      margin-top: var(--cindor-range-thumb-offset, revert);
     }
 
-    :host-context([data-theme='retro']) input::-webkit-slider-thumb,
-    :host-context([data-theme='retro-light']) input::-webkit-slider-thumb {
-      appearance: none;
-      -webkit-appearance: none;
-      inline-size: 18px;
-      block-size: 18px;
-      margin-top: -5px;
-      border: 0;
-      border-radius: 0;
-      background: var(--surface);
-      box-shadow:
-        inset 0 0 0 2px currentColor,
-        2px 2px 0 currentColor;
+    input::-moz-range-track {
+      ${trackStyles}
+      background: var(--cindor-range-track-background, revert);
     }
 
-    :host-context([data-theme='retro']) input::-webkit-slider-thumb {
-      filter: drop-shadow(0 0 4px currentColor);
+    input::-moz-range-progress {
+      ${trackStyles}
+      background: var(--cindor-range-progress-background, revert);
     }
 
-    :host-context([data-theme='retro']) input::-moz-range-track,
-    :host-context([data-theme='retro-light']) input::-moz-range-track {
-      height: 8px;
-      border: 0;
-      border-radius: 0;
-      background: color-mix(in srgb, currentColor 16%, transparent);
-      box-shadow: inset 0 0 0 2px currentColor;
+    input::-moz-range-thumb {
+      ${thumbStyles}
     }
 
-    :host-context([data-theme='retro']) input::-moz-range-progress,
-    :host-context([data-theme='retro-light']) input::-moz-range-progress {
-      height: 8px;
-      border: 0;
-      border-radius: 0;
-      background: currentColor;
-      box-shadow: inset 0 0 0 2px currentColor;
+    input:focus-visible {
+      outline: var(--cindor-range-outline, revert);
+      outline-offset: 2px;
     }
 
-    :host-context([data-theme='retro']) input::-moz-range-thumb,
-    :host-context([data-theme='retro-light']) input::-moz-range-thumb {
-      inline-size: 18px;
-      block-size: 18px;
-      border: 0;
-      border-radius: 0;
-      background: var(--surface);
-      box-shadow:
-        inset 0 0 0 2px currentColor,
-        2px 2px 0 currentColor;
-    }
-
-    :host-context([data-theme='retro']) input::-moz-range-thumb {
-      filter: drop-shadow(0 0 4px currentColor);
-    }
-
-    :host-context([data-theme='retro']) input:focus-visible,
-    :host-context([data-theme='retro-light']) input:focus-visible {
-      outline: none;
-    }
-
-    :host-context([data-theme='retro']) input:focus-visible::-webkit-slider-thumb,
-    :host-context([data-theme='retro-light']) input:focus-visible::-webkit-slider-thumb,
-    :host-context([data-theme='retro']) input:focus-visible::-moz-range-thumb,
-    :host-context([data-theme='retro-light']) input:focus-visible::-moz-range-thumb {
-      box-shadow:
-        inset 0 0 0 2px currentColor,
-        2px 2px 0 currentColor,
-        var(--ring-focus);
-    }
-
-    :host-context([data-theme='retro']) input:disabled,
-    :host-context([data-theme='retro-light']) input:disabled {
+    input:disabled {
       cursor: not-allowed;
-      opacity: 0.6;
+      opacity: var(--cindor-range-disabled-opacity, revert);
     }
   `;
 
@@ -144,6 +109,7 @@ export class CindorRange extends FormAssociatedElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
+    if (this.hasUpdated) return;
     this.defaultValue = Number(this.getAttribute("value") ?? this.value);
   }
 
@@ -165,6 +131,7 @@ export class CindorRange extends FormAssociatedElement {
 
   formResetCallback(): void {
     this.value = this.defaultValue;
+    if (this.inputElement) this.inputElement.value = String(this.value);
     this.syncFormState();
   }
 
@@ -172,7 +139,6 @@ export class CindorRange extends FormAssociatedElement {
     return html`
       <input
         part="control"
-        .value=${live(String(this.value))}
         ?disabled=${this.effectiveDisabled}
         max=${String(this.max)}
         min=${String(this.min)}
@@ -181,6 +147,7 @@ export class CindorRange extends FormAssociatedElement {
         step=${String(this.step)}
         style=${`--cindor-range-progress:${this.progressPercent}%;`}
         type="range"
+        .value=${live(String(this.value))}
         @invalid=${this.handleControlInvalid}
         @input=${this.handleInput}
         @change=${this.handleChange}
@@ -188,7 +155,13 @@ export class CindorRange extends FormAssociatedElement {
     `;
   }
 
-  protected override updated(): void {
+  protected override updated(changes: Map<PropertyKey, unknown>): void {
+    const input = this.inputElement;
+    // Reapply after a constraint-only update even if the live binding
+    // still compares equal to the previous slider value.
+    if (input && (changes.has("min") || changes.has("max") || changes.has("step"))) {
+      input.value = String(this.value);
+    }
     this.syncFormState();
     this.syncControlA11y(this.inputElement);
   }
@@ -208,15 +181,15 @@ export class CindorRange extends FormAssociatedElement {
   };
 
   private syncFormState(): void {
+    const input = this.inputElement;
+    if (input) this.value = Number(input.value);
     if (this.effectiveDisabled) {
       this.setFormValue(null);
       return;
     }
 
     this.setFormValue(String(this.value));
-    if (this.inputElement) {
-      this.setValidityFrom(this.inputElement);
-    }
+    if (input) this.setValidityFrom(input);
   }
 
   private get inputElement(): HTMLInputElement | null {

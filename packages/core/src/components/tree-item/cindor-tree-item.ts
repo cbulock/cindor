@@ -58,7 +58,7 @@ export class CindorTreeItem extends LitElement {
 
     .toggle:focus-visible,
     .item:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
     }
 
@@ -194,22 +194,7 @@ export class CindorTreeItem extends LitElement {
     return html`
       <div class="branch" part="branch">
         <div class="row" part="row">
-          ${
-            this.hasChildren
-              ? html`
-                  <button
-                    aria-label=${this.expanded ? "Collapse branch" : "Expand branch"}
-                    class="toggle"
-                    part="toggle"
-                    type="button"
-                    ?disabled=${this.disabled}
-                    @click=${this.handleToggleClick}
-                  >
-                    <span aria-hidden="true" class="chevron">▸</span>
-                  </button>
-                `
-              : html`<span aria-hidden="true" class="spacer"></span>`
-          }
+          ${this.renderToggle()}
           <button class="item" part="item" type="button" ?disabled=${this.disabled} @click=${this.handleItemClick}>
             <span class="start"><slot name="start"></slot></span>
             <span class="label">${this.label || this.value || "Untitled item"}</span>
@@ -219,6 +204,25 @@ export class CindorTreeItem extends LitElement {
           <slot @slotchange=${this.handleSlotChange}></slot>
         </div>
       </div>
+    `;
+  }
+
+  private renderToggle() {
+    if (!this.hasChildren) return html`<span aria-hidden="true" class="spacer"></span>`;
+    const icon = html`<span aria-hidden="true" class="chevron">▸</span>`;
+    if (this.closest("cindor-tree-view")) {
+      // ArrowLeft and ArrowRight operate the branch from the treeitem itself.
+      return html`<span aria-hidden="true" class="toggle" part="toggle" @click=${this.handleToggleClick}>${icon}</span>`;
+    }
+    return html`
+      <button
+        aria-label=${this.expanded ? "Collapse branch" : "Expand branch"}
+        class="toggle"
+        part="toggle"
+        type="button"
+        ?disabled=${this.disabled}
+        @click=${this.handleToggleClick}
+      >${icon}</button>
     `;
   }
 
@@ -241,6 +245,7 @@ export class CindorTreeItem extends LitElement {
   };
 
   private handleToggleClick = (event: MouseEvent): void => {
+    if (this.disabled) return;
     event.preventDefault();
     event.stopPropagation();
     this.toggle();
@@ -252,7 +257,11 @@ export class CindorTreeItem extends LitElement {
       return;
     }
 
-    button.setAttribute("aria-selected", String(this.selected));
+    if (this.closest("cindor-tree-view")) {
+      button.setAttribute("aria-selected", String(this.selected));
+    } else {
+      button.removeAttribute("aria-selected");
+    }
 
     if (this.hasChildren) {
       button.setAttribute("aria-expanded", String(this.expanded));

@@ -181,7 +181,7 @@ export class CindorKanbanBoard extends LitElement {
       padding-inline: var(--space-2);
       border-radius: var(--radius-full);
       background: color-mix(in srgb, var(--kanban-accent) 12%, var(--surface));
-      color: var(--kanban-accent);
+      color: color-mix(in srgb, var(--kanban-accent) 45%, var(--fg));
       font-weight: var(--weight-semibold);
       white-space: nowrap;
     }
@@ -275,7 +275,7 @@ export class CindorKanbanBoard extends LitElement {
 
     .card-surface[role="button"]:focus-visible,
     .action-button:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
       border-radius: var(--radius-lg);
     }
@@ -432,6 +432,7 @@ export class CindorKanbanBoard extends LitElement {
     const isSelected = this.selectedCardId === card.id;
 
     return html`
+      <div role="listitem">
       <article
         class="card"
         data-card-id=${card.id}
@@ -441,7 +442,6 @@ export class CindorKanbanBoard extends LitElement {
         data-selectable=${String(!isDisabled)}
         data-selected=${String(isSelected)}
         part="card"
-        role="listitem"
         .draggable=${!isDisabled}
         @dragstart=${(event: DragEvent) => this.handleDragStart(event, columnIndex, cardIndex)}
         @dragover=${(event: DragEvent) => this.handleCardDragOver(event, columnIndex, cardIndex)}
@@ -498,6 +498,7 @@ export class CindorKanbanBoard extends LitElement {
             `
           : nothing}
       </article>
+      </div>
     `;
   }
 

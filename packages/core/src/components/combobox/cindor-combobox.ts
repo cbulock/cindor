@@ -63,7 +63,7 @@ export class CindorCombobox extends FormAssociatedElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.defaultValue = this.getAttribute("value") ?? this.value;
+    if (!this.hasUpdated) this.defaultValue = this.getAttribute("value") ?? this.value;
     this.refreshOptions();
   }
 
@@ -98,7 +98,7 @@ export class CindorCombobox extends FormAssociatedElement {
 
     return html`
       <div class="surface">
-        <slot @slotchange=${this.handleSlotChange}></slot>
+        <div hidden><slot @slotchange=${this.handleSlotChange}></slot></div>
         <input
           part="control"
           .value=${live(this.value)}

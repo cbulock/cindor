@@ -60,7 +60,8 @@ describe("cindor-date-picker", () => {
 
     expect(input.getAttribute("aria-haspopup")).toBe("grid");
     expect(input.getAttribute("aria-expanded")).toBe("false");
-    expect(input.getAttribute("aria-controls")).toBeTruthy();
+    expect(input.getAttribute("role")).toBe("combobox");
+    expect(input.hasAttribute("aria-controls")).toBe(false);
     expect(toggleControl.getAttribute("aria-haspopup")).toBe("grid");
     expect(toggleControl.getAttribute("aria-controls")).toBe(input.getAttribute("aria-controls"));
     expect(clearControl.hasAttribute("aria-haspopup")).toBe(false);

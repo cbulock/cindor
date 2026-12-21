@@ -95,8 +95,10 @@ export class CindorDateTimeRangePicker extends FormAssociatedElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.defaultEndValue = this.getAttribute("end-value") ?? this.endValue;
-    this.defaultStartValue = this.getAttribute("start-value") ?? this.startValue;
+    if (!this.hasUpdated) {
+      this.defaultEndValue = this.getAttribute("end-value") ?? this.endValue;
+      this.defaultStartValue = this.getAttribute("start-value") ?? this.startValue;
+    }
   }
 
   checkValidity(): boolean {

@@ -1,4 +1,4 @@
-import { css, html, LitElement } from "lit";
+import { css, html, LitElement, nothing } from "lit";
 
 import { normalizeA11yText, ReferencedTextObserver, resolveReferencedText, syncA11yMirror } from "../shared/a11y-mirror.js";
 import { handleLinearKeyboardNavigation } from "../shared/linear-navigation.js";
@@ -68,7 +68,7 @@ export class CindorTabs extends LitElement {
     }
 
     button:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
     }
 
@@ -109,7 +109,7 @@ export class CindorTabs extends LitElement {
   });
   private readonly generatedA11yId = `${this.localName}-${CindorTabs.nextA11yId++}-tablist`;
   private panels: TabPanel[] = [];
-  private panelIndex = 0;
+  private static panelIndex = 0;
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -151,7 +151,8 @@ export class CindorTabs extends LitElement {
               part="panel"
               id=${panel.panelId}
               role="tabpanel"
-              aria-labelledby=${panel.buttonId}
+              aria-label=${this.compactModeActive ? panel.label : nothing}
+              aria-labelledby=${this.compactModeActive ? nothing : panel.buttonId}
               ?hidden=${this.value !== panel.value}
               tabindex="0"
             >
@@ -221,8 +222,8 @@ export class CindorTabs extends LitElement {
 
     this.panels = children.map((child, index) => {
       if (!child.id) {
-        this.panelIndex += 1;
-        child.id = `cindor-tab-panel-${this.panelIndex}`;
+        CindorTabs.panelIndex += 1;
+        child.id = `cindor-tab-panel-${CindorTabs.panelIndex}`;
       }
 
       return {

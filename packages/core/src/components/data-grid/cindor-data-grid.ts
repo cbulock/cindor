@@ -169,7 +169,7 @@ export class CindorDataGrid extends LitElement {
     }
 
     .cell-button:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 65%, transparent);
       border-radius: var(--radius-sm);
     }

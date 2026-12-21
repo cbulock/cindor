@@ -3,6 +3,18 @@ import "../../register.js";
 import { CindorRange } from "./cindor-range.js";
 
 describe("cindor-range", () => {
+  it("clamps the live value using the rendered bounds, including values above 100", async () => {
+    const range = document.createElement("cindor-range") as CindorRange;
+    range.value = 300;
+    range.max = 200;
+    document.body.append(range);
+    await range.updateComplete;
+    expect(range.value).toBe(200);
+    range.max = 10;
+    await range.updateComplete;
+    expect(range.value).toBe(10);
+  });
+
   afterEach(() => {
     document.body.innerHTML = "";
   });

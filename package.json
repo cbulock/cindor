@@ -29,6 +29,8 @@
     "build-storybook": "storybook build",
     "test": "vitest run --project unit",
     "test:disabled:browser": "node scripts/test-inherited-disabled-browser.mjs",
+    "test:components:browser": "node scripts/test-component-regressions-browser.mjs",
+    "test:forms:browser": "node scripts/test-form-integrity-browser.mjs",
     "test:a11y-observation:browser": "node scripts/test-a11y-observation-browser.mjs",
     "test:all": "vitest run --project unit --project storybook",
     "test:storybook": "vitest run --project storybook",

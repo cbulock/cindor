@@ -23,7 +23,12 @@ export class CindorSkeleton extends LitElement {
           color-mix(in srgb, var(--border) 32%, transparent) 75%
         );
       background-size: 200% 100%;
-      animation: cindor-skeleton-pulse 1.2s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      span {
+        animation: cindor-skeleton-pulse 1.2s ease-in-out infinite;
+      }
     }
 
     :host([variant="line"]) span {

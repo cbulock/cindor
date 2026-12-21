@@ -1,4 +1,4 @@
-import { css, html } from "lit";
+import { css, html, nothing } from "lit";
 
 import { attachFloatingPosition } from "../shared/floating-position.js";
 import { FormAssociatedElement } from "../shared/form-associated-element.js";
@@ -51,7 +51,7 @@ export class CindorDatePicker extends FormAssociatedElement {
     }
 
     input:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
     }
 
     input:disabled {
@@ -99,7 +99,7 @@ export class CindorDatePicker extends FormAssociatedElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.defaultValue = this.getAttribute("value") ?? this.value;
+    if (!this.hasUpdated) this.defaultValue = this.getAttribute("value") ?? this.value;
     if (this.month === "" && this.value) {
       this.month = this.value.slice(0, 7);
     }
@@ -168,7 +168,8 @@ export class CindorDatePicker extends FormAssociatedElement {
       <div class="surface">
         <div class="field" part="field">
           <input
-            aria-controls=${this.panelId}
+            role="combobox"
+            aria-controls=${this.open ? this.panelId : nothing}
             aria-expanded=${String(this.open)}
             aria-haspopup="grid"
             part="control"
@@ -194,7 +195,7 @@ export class CindorDatePicker extends FormAssociatedElement {
               `
             : null}
           <cindor-icon-button
-            aria-controls=${this.panelId}
+            aria-controls=${this.open ? this.panelId : nothing}
             aria-expanded=${String(this.open)}
             aria-haspopup="grid"
             label=${this.open ? "Close calendar" : "Open calendar"}
@@ -230,6 +231,7 @@ export class CindorDatePicker extends FormAssociatedElement {
 
     this.syncFormState();
     this.syncControlA11y(this.inputElement);
+    if (!this.controlLabel) this.inputElement?.setAttribute("aria-label", this.placeholder || "Select a date");
     this.syncFloatingPosition();
   }
 

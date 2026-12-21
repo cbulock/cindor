@@ -1074,6 +1074,53 @@ export const componentDefinitions = [
     vueHandlers: [currentOpen],
     vueProps: [bool("open")]
   }),
+  component("CindorTreeGrid", "cindor-tree-grid", {
+    reactEvents: ["page-change", "row-toggle", "search-change", "sort-change"],
+    reactEventTypes: {
+      "page-change": 'CustomEvent<import("cindor-ui-core").DataTablePageChangeDetail>',
+      "row-toggle": 'CustomEvent<import("cindor-ui-core").TreeGridToggleDetail>',
+      "search-change": 'CustomEvent<import("cindor-ui-core").DataTableSearchChangeDetail>',
+      "sort-change": 'CustomEvent<{ sortKey: string; sortDirection: import("cindor-ui-core").DataTableSortDirection }>'
+    },
+    vueHandlers: [
+      handler("page-change", {
+        modelEmit: "update:currentPage", modelHostProperty: "currentPage", modelHostType: "PageHost"
+      }),
+      handler("row-toggle", {
+        modelEmit: "update:expandedRowIds", modelHostProperty: "expandedRowIds", modelHostType: "ExpandedRowsHost"
+      }),
+      handler("search-change", {
+        modelEmit: "update:searchQuery", modelHostProperty: "searchQuery", modelHostType: "SearchQueryHost"
+      }),
+      handler("sort-change", {
+        modelEmit: "update:sortDirection", modelHostProperty: "sortDirection", modelHostType: "SortHost"
+      }),
+      handler("sort-change", {
+        emitName: null, modelEmit: "update:sortKey", modelHostProperty: "sortKey", modelHostType: "SortHost"
+      })
+    ],
+    vueProps: [
+      str("caption"),
+      arr("columns", "DataTableColumn[]"),
+      num("currentPage", 1, { forceProperty: true }),
+      typed("density", "DataTableDensity", "comfortable"),
+      str("emptyMessage", "No rows to display.", { attr: "empty-message" }),
+      arr("expandedRowIds", "string[]"),
+      bool("loading"),
+      num("pageSize", 0, { attr: "page-size" }),
+      str("rowChildrenKey", "children", { attr: "row-children-key" }),
+      str("rowIdKey", "id", { attr: "row-id-key" }),
+      arr("rows", "TreeGridRow[]"),
+      bool("searchable"),
+      str("searchLabel", "Search rows", { attr: "search-label" }),
+      str("searchPlaceholder", "Search rows", { attr: "search-placeholder" }),
+      str("searchQuery", "", { attr: "search-query", forceProperty: true }),
+      typed("sortDirection", "DataTableSortDirection", "ascending", { attr: "sort-direction", forceProperty: true }),
+      str("sortKey", "", { attr: "sort-key", forceProperty: true }),
+      str("treeColumnKey", "", { attr: "tree-column-key" }),
+      str("treeToggleLabel", "Children", { attr: "tree-toggle-label" })
+    ]
+  }),
   component("CindorTreeItem", "cindor-tree-item", {
     vueHandlers: [handler("toggle"), handler("tree-item-select")],
     slots: slots.all,

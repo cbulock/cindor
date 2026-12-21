@@ -57,6 +57,9 @@ export {
   type DataTableRowExpandEventDetail,
   type DataTableRowExpansionRenderer,
   type DataTableColumn,
+  type DataTableDensity,
+  type DataTablePageChangeDetail,
+  type DataTableSearchChangeDetail,
   type DataTableRow,
   type DataTableSortDirection
 } from "./components/data-table/cindor-data-table.js";

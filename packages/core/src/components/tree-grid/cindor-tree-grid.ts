@@ -1,6 +1,7 @@
 import { css, html, LitElement } from "lit";
 
 import type {
+  CindorDataTable,
   DataTableCellRenderDetail,
   DataTableColumn,
   DataTableDensity,
@@ -12,6 +13,7 @@ import type {
   DataTableSortValueAccessor
 } from "../data-table/cindor-data-table.js";
 
+const TREE_VALUES = Symbol("treeValues");
 const TREE_ORDER_KEY = "__cindorTreeGridOrder";
 const TREE_INDENT_KEY = "__cindorTreeGridIndent";
 const TREE_HAS_CHILDREN_KEY = "__cindorTreeGridHasChildren";
@@ -22,6 +24,7 @@ type TreeGridInternalRow = DataTableRow & {
   [TREE_HAS_CHILDREN_KEY]: boolean;
   [TREE_INDENT_KEY]: number;
   [TREE_ORDER_KEY]: number;
+  [TREE_VALUES]: Map<string, string>;
 };
 
 type TreeGridFlattenOptions = {
@@ -46,6 +49,7 @@ export type TreeGridToggleDetail = {
 /**
  * Hierarchical table surface that composes the shared data-table behaviors.
  *
+ * Sort and search accessors receive the original zero-based sibling index and the rendered data table.
  * @summary Tree-aware table for nested operational data.
  * @tag cindor-tree-grid
  * @fires {CustomEvent<DataTablePageChangeDetail>} page-change - Fired when the current page changes.
@@ -102,7 +106,7 @@ export class CindorTreeGrid extends LitElement {
     }
 
     .tree-toggle:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
     }
 
@@ -165,7 +169,6 @@ export class CindorTreeGrid extends LitElement {
         ?loading=${this.loading}
         page-size=${String(this.pageSize)}
         row-id-key=${this.rowIdKey}
-        .rows=${this.flattenedRows}
         ?searchable=${this.searchable}
         search-label=${this.searchLabel}
         search-placeholder=${this.searchPlaceholder}
@@ -177,6 +180,15 @@ export class CindorTreeGrid extends LitElement {
         @sort-change=${this.handleSortChange}
       ></cindor-data-table>
     `;
+  }
+
+  protected override updated(): void {
+    // The child now exists and has received the current search and sort settings.
+    this.table.rows = this.flattenedRows;
+  }
+
+  private get table(): CindorDataTable {
+    return this.renderRoot.querySelector<CindorDataTable>("cindor-data-table")!;
   }
 
   private handlePageChange = (event: Event): void => {
@@ -212,10 +224,12 @@ export class CindorTreeGrid extends LitElement {
 
   private get renderedColumns(): DataTableColumn[] {
     return this.columns.map((column) => {
+      // The data table also applies direction. Keep the already sorted tree in preorder.
       const stableComparator: DataTableSortComparator = (_leftValue, _rightValue, detail) =>
-        Number((detail.leftRow as TreeGridInternalRow)[TREE_ORDER_KEY] ?? 0) -
-        Number((detail.rightRow as TreeGridInternalRow)[TREE_ORDER_KEY] ?? 0);
-      const treeAwareSearchValue: DataTableSortValueAccessor = (row) => this.getColumnSearchText(column, row as TreeGridRow);
+        (this.sortDirection === "ascending" ? 1 : -1) *
+        ((detail.leftRow as TreeGridInternalRow)[TREE_ORDER_KEY] - (detail.rightRow as TreeGridInternalRow)[TREE_ORDER_KEY]);
+      const treeAwareSearchValue: DataTableSortValueAccessor = (row) =>
+        (row as TreeGridInternalRow)[TREE_VALUES].get(column.key) ?? row[column.key];
 
       if (column.key !== this.hierarchyColumnKey) {
         return {
@@ -277,7 +291,7 @@ export class CindorTreeGrid extends LitElement {
     }
 
     const expanded = this.expandedRowIds.includes(rowId);
-    const rowIndex = this.flattenedRows.findIndex((entry) => this.getRowId(entry) === rowId);
+    const rowIndex = (row as TreeGridInternalRow)[TREE_ORDER_KEY];
     this.expandedRowIds = expanded
       ? this.expandedRowIds.filter((value) => value !== rowId)
       : [...this.expandedRowIds, rowId];
@@ -304,97 +318,67 @@ export class CindorTreeGrid extends LitElement {
   }
 
   private buildFlattenedRows(options: TreeGridFlattenOptions): TreeGridInternalRow[] {
-    const rows = this.sortRows(this.rows);
+    const table = this.table;
+    const sortColumn = this.columns.find((entry) => entry.key === this.sortKey && entry.sortable);
     const flattened: TreeGridInternalRow[] = [];
-    let order = 0;
-
-    const visit = (entries: TreeGridRow[], level: number): void => {
-      for (const row of entries) {
-        const children = this.sortRows(this.childRows(row));
-        const selfMatches = options.query.length === 0 || this.rowMatchesQuery(row, options.query);
-        const childMatches = options.query.length === 0 ? false : this.subtreeMatchesQuery(children, options.query);
-        const includeRow = options.query.length === 0 || selfMatches || childMatches;
-
-        if (!includeRow) {
-          continue;
+    const visit = (rows: TreeGridRow[], level: number): TreeGridInternalRow[] => {
+      const entries = rows.map((row, rowIndex) => {
+        const read = (column: DataTableColumn) => column.sortValue
+          ? column.sortValue(row, { column, rowIndex, table })
+          : row[column.key];
+        const sortValue = sortColumn && read(sortColumn);
+        const values = new Map<string, string>();
+        if (options.query) {
+          for (const column of this.columns) {
+            values.set(column.key, this.formatValue(column === sortColumn ? sortValue : read(column)));
+          }
         }
+        return { row, sortValue, values };
+      });
+      if (sortColumn) {
+        entries.sort((left, right) => {
+          const comparison = sortColumn.sortComparator
+            ? sortColumn.sortComparator(left.sortValue, right.sortValue, {
+                column: sortColumn, leftRow: left.row, rightRow: right.row, table
+              })
+            : this.defaultSortComparison(left.sortValue, right.sortValue);
+          return this.sortDirection === "ascending" ? comparison : -comparison;
+        });
+      }
 
-        const rowId = this.getRowId(row);
-        const expandedByUser = this.expandedRowIds.includes(rowId);
-        const expanded = children.length > 0 && (expandedByUser || (options.autoExpandMatches && options.query.length > 0 && childMatches));
-
-        flattened.push({
+      const matches: TreeGridInternalRow[] = [];
+      for (const { row, values } of entries) {
+        const children = this.childRows(row);
+        const expandedByUser = this.expandedRowIds.includes(this.getRowId(row));
+        const descendants = children.length && (options.query || expandedByUser) ? visit(children, level + 1) : [];
+        if (options.query) {
+          const selfMatches = [...values.values()].some(value => value.toLocaleLowerCase().includes(options.query));
+          if (!selfMatches && !descendants.length) continue;
+          // Keep matching ancestors when the data table filters the projected rows.
+          for (const [key, value] of values) {
+            const child = descendants.find(entry => entry[TREE_VALUES].get(key)?.toLocaleLowerCase().includes(options.query));
+            if (child) values.set(key, value + " " + child[TREE_VALUES].get(key));
+          }
+        }
+        const expanded = children.length > 0 && (expandedByUser || (options.autoExpandMatches && descendants.length > 0));
+        matches.push({
           ...row,
+          [TREE_VALUES]: values,
           [TREE_EXPANDED_KEY]: expanded,
           [TREE_HAS_CHILDREN_KEY]: children.length > 0,
           [TREE_INDENT_KEY]: level,
-          [TREE_ORDER_KEY]: order++
+          [TREE_ORDER_KEY]: 0
         });
-
-        if (expanded && children.length > 0) {
-          visit(children, level + 1);
-        }
+        if (expanded) for (const child of descendants) matches.push(child);
       }
+      return matches;
     };
 
-    visit(rows, 1);
+    for (const row of visit(this.rows, 1)) {
+      row[TREE_ORDER_KEY] = flattened.length;
+      flattened.push(row);
+    }
     return flattened;
-  }
-
-  private subtreeMatchesQuery(rows: TreeGridRow[], query: string): boolean {
-    return rows.some((row) => {
-      if (this.rowMatchesQuery(row, query)) {
-        return true;
-      }
-
-      const children = this.childRows(row);
-      return children.length > 0 && this.subtreeMatchesQuery(this.sortRows(children), query);
-    });
-  }
-
-  private rowMatchesQuery(row: TreeGridRow, query: string): boolean {
-    return this.columns.some((column, rowIndex) => this.getSearchValue(column, row, rowIndex).toLocaleLowerCase().includes(query));
-  }
-
-  private getColumnSearchText(column: DataTableColumn, row: TreeGridRow): string {
-    const segments = [this.getSearchValue(column, row, 0)];
-
-    for (const child of this.childRows(row)) {
-      segments.push(this.getColumnSearchText(column, child));
-    }
-
-    return segments.join(" ");
-  }
-
-  private sortRows(rows: TreeGridRow[]): TreeGridRow[] {
-    const column = this.columns.find((entry) => entry.key === this.sortKey && entry.sortable);
-    if (!column) {
-      return [...rows];
-    }
-
-    return [...rows].sort((left, right) => {
-      const leftValue = this.getSortValue(column, left, rows.indexOf(left));
-      const rightValue = this.getSortValue(column, right, rows.indexOf(right));
-      const comparison = column.sortComparator
-        ? column.sortComparator(leftValue, rightValue, {
-            column,
-            leftRow: left,
-            rightRow: right,
-            table: null as never
-          })
-        : this.defaultSortComparison(leftValue, rightValue);
-
-      return this.sortDirection === "ascending" ? comparison : -comparison;
-    });
-  }
-
-  private getSortValue(column: DataTableColumn, row: TreeGridRow, rowIndex: number): unknown {
-    const accessor = column.sortValue as DataTableSortValueAccessor | undefined;
-    return accessor ? accessor(row, { column, rowIndex, table: null as never }) : row[column.key];
-  }
-
-  private getSearchValue(column: DataTableColumn, row: TreeGridRow, rowIndex: number): string {
-    return this.formatValue(this.getSortValue(column, row, rowIndex));
   }
 
   private defaultSortComparison(leftValue: unknown, rightValue: unknown): number {

@@ -23,6 +23,7 @@ type ValidatableElement = HTMLElement & {
 };
 
 const fallbackValidationMessage = "Check this field and try again.";
+const formAttributes = ["accept-charset", "action", "autocomplete", "enctype", "method", "name", "novalidate", "target"];
 const nativeFormAssociatedSelector = "button, fieldset, input, output, select, textarea";
 
 /**
@@ -84,7 +85,7 @@ export class CindorForm extends LitElement {
       color: var(--fg-subtle);
     }
 
-    form,
+    [part="form"],
     ::slotted(form) {
       display: grid;
       gap: var(--cindor-form-content-gap, var(--space-4));
@@ -120,20 +121,22 @@ export class CindorForm extends LitElement {
   private legacyForm: HTMLFormElement | null = null;
   private readonly managedDisabledElements = new Set<DisableCapableElement>();
   private readonly managedFormAssociations = new Set<Element>();
+  private readonly ownedFormElement = document.createElement("form");
+  private readonly formObserver = new MutationObserver(() => this.syncForm());
   private readonly ownedFormId = `cindor-form-host-${CindorForm.nextOwnedFormId++}`;
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.legacyForm = this.getLegacyForm();
+    this.syncForm();
+    this.formObserver.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ["form", ...formAttributes] });
     this.addEventListener("change", this.handleControlInteraction);
-    this.addEventListener("click", this.handleFormActionClick);
     this.addEventListener("input", this.handleControlInteraction);
     this.addEventListener("invalid", this.handleInvalid, true);
   }
 
   override disconnectedCallback(): void {
     this.removeEventListener("change", this.handleControlInteraction);
-    this.removeEventListener("click", this.handleFormActionClick);
+    this.formObserver.disconnect();
     this.removeEventListener("input", this.handleControlInteraction);
     this.removeEventListener("invalid", this.handleInvalid, true);
     this.clearManagedFormAssociations();
@@ -204,31 +207,11 @@ export class CindorForm extends LitElement {
             </div>
           `
         : nothing}
-      ${this.legacyForm
-        ? html`<slot @slotchange=${this.handleSlotChange}></slot>`
-        : html`
-            <form
-              id=${this.ownedFormId}
-              accept-charset=${ifDefined(this.getAttribute("accept-charset") ?? undefined)}
-              action=${ifDefined(this.getAttribute("action") ?? undefined)}
-              autocomplete=${ifDefined(this.getAttribute("autocomplete") ?? undefined)}
-              enctype=${ifDefined(this.getAttribute("enctype") ?? undefined)}
-              method=${ifDefined(this.getAttribute("method") ?? undefined)}
-              name=${ifDefined(this.getAttribute("name") ?? undefined)}
-              ?novalidate=${this.hasAttribute("novalidate")}
-              part="form"
-              target=${ifDefined(this.getAttribute("target") ?? undefined)}
-            >
-              <slot @slotchange=${this.handleSlotChange}></slot>
-            </form>
-          `}
+      ${this.legacyForm ? html`<slot></slot>` : html`<div part="form"><slot></slot></div>`}
     `;
   }
 
   protected override updated(changedProperties: Map<string, unknown>): void {
-    this.syncManagedFormAssociations();
-    this.attachForm();
-
     if (changedProperties.has("submitting")) {
       this.syncSubmittingState();
     }
@@ -264,54 +247,47 @@ export class CindorForm extends LitElement {
     this.refreshValidationSummary();
   };
 
-  private handleFormActionClick = (event: Event): void => {
-    if (!(event instanceof MouseEvent) || event.defaultPrevented || this.submitting) {
-      return;
-    }
-
-    const actionTarget = this.getFormActionTarget(event);
-    if (!actionTarget || this.isNativeFormActionHandled(actionTarget)) {
-      return;
-    }
-
-    const action = this.getFormActionType(actionTarget);
-    if (!action) {
-      return;
-    }
-
-    event.preventDefault();
-
-    if (action === "reset") {
-      this.reset();
-      return;
-    }
-
-    this.requestSubmit(actionTarget instanceof HTMLButtonElement || actionTarget instanceof HTMLInputElement ? actionTarget : undefined);
-  };
-
   private handleReset = (event: Event): void => {
     if (event.target !== this.currentForm) {
       return;
     }
 
+    if (this.isUsingOwnedForm) event.stopPropagation();
     if (!this.isUsingOwnedForm || bridgeNativeEvent(this, event)) {
       this.clearValidationState();
     }
   };
 
-  private handleSlotChange = (): void => {
-    const nextLegacyForm = this.getLegacyForm();
-    const modeChanged = nextLegacyForm !== this.legacyForm;
-    this.legacyForm = nextLegacyForm;
-
-    if (modeChanged) {
+  // A form ID only resolves in its own tree. Leave slotted controls in place so
+  // framework renderers keep ownership of their children and native form data.
+  private syncForm(): void {
+    const supplied = Array.from(this.children).find(
+      (child): child is HTMLFormElement => child instanceof HTMLFormElement && child !== this.ownedFormElement
+    ) ?? null;
+    if (supplied !== this.legacyForm) {
+      this.legacyForm = supplied;
       this.requestUpdate();
-      return;
     }
 
+    const form = this.ownedFormElement;
+    if (supplied) {
+      form.remove();
+    } else {
+      if (form.parentNode !== this) {
+        form.hidden = true;
+        form.slot = "owned-form";
+        form.id = this.ownedFormId;
+        this.append(form);
+      }
+      for (const name of formAttributes) {
+        const value = this.getAttribute(name);
+        if (value === null) form.removeAttribute(name);
+        else if (form.getAttribute(name) !== value) form.setAttribute(name, value);
+      }
+    }
     this.syncManagedFormAssociations();
     this.attachForm();
-  };
+  }
 
   private handleSubmit = (event: Event): void => {
     this.clearValidationState();
@@ -320,11 +296,13 @@ export class CindorForm extends LitElement {
       return;
     }
 
+    event.stopPropagation();
     bridgeNativeEvent(this, event);
   };
 
   private handleFormData = (event: FormDataEvent): void => {
     if (this.isUsingOwnedForm && event.target === this.currentForm) {
+      event.stopPropagation();
       bridgeNativeEvent(this, event);
     }
   };
@@ -457,46 +435,6 @@ export class CindorForm extends LitElement {
     return labelElement?.textContent?.trim() ?? "";
   }
 
-  private getFormActionTarget(event: Event): HTMLElement | null {
-    for (const entry of event.composedPath()) {
-      if (!(entry instanceof HTMLElement) || !this.isManagedElement(entry)) {
-        continue;
-      }
-
-      if (entry.localName === "cindor-button") {
-        return entry;
-      }
-
-      if (entry instanceof HTMLButtonElement || (entry instanceof HTMLInputElement && /^(reset|submit)$/i.test(entry.type))) {
-        return entry;
-      }
-    }
-
-    return null;
-  }
-
-  private getFormActionType(element: HTMLElement): "reset" | "submit" | null {
-    const rawType = (element.getAttribute("type") || "").toLowerCase();
-
-    if (rawType === "button") {
-      return null;
-    }
-
-    if (rawType === "reset") {
-      return "reset";
-    }
-
-    if (element instanceof HTMLInputElement && rawType !== "submit") {
-      return null;
-    }
-
-    return "submit";
-  }
-
-  private getLegacyForm(): HTMLFormElement | null {
-    return Array.from(this.children).find((element): element is HTMLFormElement => element instanceof HTMLFormElement) ?? null;
-  }
-
   private getManagedElements(): HTMLElement[] {
     const scope = this.legacyForm ?? this;
     return Array.from(scope.querySelectorAll("*")).filter((element): element is HTMLElement => element instanceof HTMLElement && this.isManagedElement(element));
@@ -579,7 +517,7 @@ export class CindorForm extends LitElement {
       return this.legacyForm.contains(element);
     }
 
-    if (!this.contains(element)) {
+    if (!this.contains(element) || element.closest("cindor-form") !== this) {
       return false;
     }
 
@@ -637,18 +575,18 @@ export class CindorForm extends LitElement {
   }
 
   private syncManagedFormAssociations(): void {
-    if (this.legacyForm || !this.ownedFormElement) {
+    if (this.legacyForm) {
       this.clearManagedFormAssociations();
       return;
     }
 
     const nextManagedElements = new Set(
       Array.from(this.querySelectorAll("*")).filter((element) => {
-        if (!(element instanceof HTMLElement) || element.closest("form") || !this.isManagedAssociationCandidate(element)) {
+        if (!(element instanceof HTMLElement) || !this.isManagedElement(element) || !this.isManagedAssociationCandidate(element)) {
           return false;
         }
 
-        return !element.hasAttribute("form");
+        return !element.hasAttribute("form") || element.getAttribute("form") === this.ownedFormId;
       })
     );
 
@@ -665,11 +603,7 @@ export class CindorForm extends LitElement {
     }
 
     for (const element of nextManagedElements) {
-      if (this.managedFormAssociations.has(element)) {
-        continue;
-      }
-
-      element.setAttribute("form", this.ownedFormId);
+      if (!element.hasAttribute("form")) element.setAttribute("form", this.ownedFormId);
       this.managedFormAssociations.add(element);
     }
   }
@@ -698,28 +632,13 @@ export class CindorForm extends LitElement {
     this.releaseManagedDisabledState();
   }
 
-  private get ownedFormElement(): HTMLFormElement | null {
-    return this.renderRoot.querySelector("form");
-  }
-
   private isManagedAssociationCandidate(element: HTMLElement): boolean {
-    return element.matches(nativeFormAssociatedSelector) || element.localName.includes("-");
+    return element.matches(nativeFormAssociatedSelector + ", cindor-split-button") ||
+      (element.constructor as typeof HTMLElement & { formAssociated?: boolean }).formAssociated === true;
   }
 
   private isDisableCapableElement(element: Element): element is DisableCapableElement {
     return element instanceof HTMLElement && "disabled" in element;
-  }
-
-  private isNativeFormActionHandled(element: HTMLElement): boolean {
-    if (element.localName === "cindor-button") {
-      return false;
-    }
-
-    if (this.legacyForm) {
-      return element.closest("form") === this.legacyForm;
-    }
-
-    return element.closest("form") === this.ownedFormElement;
   }
 
   private get isUsingOwnedForm(): boolean {

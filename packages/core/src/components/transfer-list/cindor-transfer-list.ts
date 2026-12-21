@@ -73,7 +73,7 @@ export class CindorTransferList extends FormAssociatedElement {
     }
 
     .column-select:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
     }
 
@@ -220,6 +220,7 @@ export class CindorTransferList extends FormAssociatedElement {
               id="available-list"
               class="column-select"
               part="available-select"
+              aria-label=${this.availableLabel}
               multiple
               size=${Math.max(4, this.size)}
               ?disabled=${this.effectiveDisabled}
@@ -264,6 +265,7 @@ export class CindorTransferList extends FormAssociatedElement {
               id="selected-list"
               class="column-select"
               part="selected-select"
+              aria-label=${this.selectedLabel}
               multiple
               size=${Math.max(4, this.size)}
               ?disabled=${this.effectiveDisabled}

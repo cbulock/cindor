@@ -119,7 +119,7 @@ export class CindorSegmentedControl extends FormAssociatedElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.defaultValue = this.getAttribute("value") ?? this.value;
+    if (!this.hasUpdated) this.defaultValue = this.getAttribute("value") ?? this.value;
     this.normalizeValue();
   }
 

@@ -74,7 +74,7 @@ export function createTextControlStyles(selector: string, options: TextControlSt
       }
 
       ${unsafeCSS(selector)}:focus-visible {
-        outline: none;
+        outline: 2px solid transparent;
         box-shadow: var(--ring-focus);
       }
     `

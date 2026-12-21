@@ -83,6 +83,14 @@ export abstract class FormAssociatedElement extends LitElement {
     super.disconnectedCallback();
   }
 
+  protected get controlLabel(): string {
+    const explicit = this.resolveReferencedText(this.getAttribute("aria-labelledby")) ||
+      this.normalizeA11yText(this.getAttribute("aria-label"));
+    if (explicit) return explicit;
+    const labels = Array.from(this.internals?.labels ?? []);
+    return this.normalizeA11yText(labels.map(label => label.textContent).join(" "));
+  }
+
   protected syncControlA11y(control: HTMLElement | null, options: SyncControlA11yOptions = {}): void {
     if (!control) {
       return;
@@ -91,9 +99,7 @@ export abstract class FormAssociatedElement extends LitElement {
     control.id ||= this.controlId;
 
     if (!options.skipLabel) {
-      const ariaLabelledBy = this.resolveReferencedText(this.getAttribute("aria-labelledby"));
-      const ariaLabel = this.normalizeA11yText(this.getAttribute("aria-label"));
-      const resolvedLabel = ariaLabelledBy || ariaLabel;
+      const resolvedLabel = this.controlLabel;
       if (resolvedLabel) {
         control.setAttribute("aria-label", resolvedLabel);
         control.removeAttribute("aria-labelledby");

@@ -9,39 +9,33 @@ export class CindorSpinner extends LitElement {
 
     span {
       position: relative;
-      inline-size: 16px;
-      block-size: 16px;
-      border-radius: 50%;
-      border: 2px solid color-mix(in srgb, currentColor 20%, transparent);
+      inline-size: var(--cindor-spinner-size, 16px);
+      block-size: var(--cindor-spinner-size, 16px);
+      border-radius: var(--cindor-spinner-radius, 50%);
+      border: var(--cindor-spinner-border, 2px solid color-mix(in srgb, currentColor 20%, transparent));
       border-top-color: currentColor;
-      animation: cindor-spinner-rotate 0.7s linear infinite;
+      background: var(--cindor-spinner-background, transparent);
+      box-shadow: var(--cindor-spinner-shadow, none);
     }
 
-    :host-context([data-theme='retro']) span,
-    :host-context([data-theme='retro-light']) span {
-      inline-size: 18px;
-      block-size: 18px;
-      border: 0;
-      border-radius: 0;
-      background: color-mix(in srgb, currentColor 14%, transparent);
-      box-shadow: inset 0 0 0 2px currentColor;
-      animation: none;
-    }
-
-    :host-context([data-theme='retro']) span::before,
-    :host-context([data-theme='retro-light']) span::before {
-      content: "";
+    span::before {
+      content: var(--cindor-spinner-pixel, none);
       position: absolute;
       inset: 2px;
       background:
         linear-gradient(currentColor 0 0) top left / 100% 4px no-repeat,
         linear-gradient(currentColor 0 0) top left / 4px 100% no-repeat;
-      animation: cindor-spinner-pixel-rotate 0.8s steps(4, end) infinite;
-      transform-origin: center;
+      filter: var(--cindor-pixel-glow, none);
     }
 
-    :host-context([data-theme='retro']) span::before {
-      filter: drop-shadow(0 0 4px currentColor);
+    @media (prefers-reduced-motion: no-preference) {
+      span {
+        animation: var(--cindor-spinner-animation, cindor-spinner-rotate 0.7s linear infinite);
+      }
+
+      span::before {
+        animation: cindor-spinner-pixel-rotate 0.8s steps(4, end) infinite;
+      }
     }
 
     @keyframes cindor-spinner-rotate {

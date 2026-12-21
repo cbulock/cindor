@@ -5,6 +5,29 @@ import { CindorRadio } from "./cindor-radio.js";
 type TestInternals = Pick<ElementInternals, "setFormValue" | "setValidity">;
 
 describe("cindor-radio", () => {
+  it("shares required validity and synchronizes programmatic selection within one form", async () => {
+    document.body.innerHTML = `
+      <form><cindor-radio name="color" required></cindor-radio><cindor-radio name="color"></cindor-radio></form>
+      <form><cindor-radio name="color" checked></cindor-radio></form>`;
+    const [a, b, other] = Array.from(document.querySelectorAll<CindorRadio>("cindor-radio"));
+    await Promise.all([a.updateComplete, b.updateComplete, other.updateComplete]);
+    expect(a.checkValidity()).toBe(false);
+    b.checked = true;
+    await b.updateComplete;
+    expect(a.checkValidity()).toBe(true);
+    a.checked = true;
+    await a.updateComplete;
+    expect(b.checked).toBe(false);
+    expect(other.checked).toBe(true);
+    b.name = "different";
+    b.checked = true;
+    await b.updateComplete;
+    expect(a.checked).toBe(true);
+    a.checked = false;
+    await a.updateComplete;
+    expect(a.checkValidity()).toBe(false);
+  });
+
   afterEach(() => {
     document.body.innerHTML = "";
   });

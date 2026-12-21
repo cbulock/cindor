@@ -43,7 +43,7 @@ export class CindorDiffViewer extends LitElement {
   static styles = css`
     :host { display: block; color: var(--fg); }
     .surface { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); }
-    .surface:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+    .surface:focus-visible { outline: 2px solid transparent; box-shadow: var(--ring-focus); }
     table { border-collapse: collapse; min-width: 100%; font: var(--text-sm)/var(--leading-code) var(--font-mono); }
     caption, th { text-align: start; padding: var(--space-2) var(--space-3); background: var(--surface); }
     td { padding: 0 var(--space-3); vertical-align: top; }

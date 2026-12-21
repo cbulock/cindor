@@ -81,7 +81,7 @@ export class CindorSplitter extends LitElement {
     }
 
     .handle:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
     }
 
     .handle.horizontal {

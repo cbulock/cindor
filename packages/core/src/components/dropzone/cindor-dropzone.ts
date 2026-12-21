@@ -20,19 +20,6 @@ export class CindorDropzone extends FormAssociatedElement {
       color: var(--fg);
     }
 
-    input {
-      position: absolute;
-      inline-size: 1px;
-      block-size: 1px;
-      margin: -1px;
-      padding: 0;
-      border: 0;
-      overflow: hidden;
-      clip: rect(0 0 0 0);
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-
     .surface {
       display: grid;
       gap: var(--space-4);
@@ -192,6 +179,9 @@ export class CindorDropzone extends FormAssociatedElement {
           name=${this.name}
           ?required=${this.required}
           type="file"
+          hidden
+          tabindex="-1"
+          aria-label=${triggerLabel}
           @cancel=${(event: Event) => bridgeNativeEvent(this, event)}
           @input=${this.handleInput}
           @change=${this.handleChange}

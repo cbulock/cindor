@@ -120,26 +120,32 @@ export class CindorVirtualList<T = unknown> extends LitElement {
   private viewportScrollTop = 0;
   private viewportHeight = 0;
 
+  private observedViewport: HTMLElement | null = null;
+
   override connectedCallback(): void {
     super.connectedCallback();
-    this.setAttribute("role", "list");
+    if (this.hasUpdated) this.requestUpdate();
   }
 
   override disconnectedCallback(): void {
     this.resizeObserver?.disconnect();
     this.resizeObserver = undefined;
+    this.observedViewport = null;
     super.disconnectedCallback();
   }
 
-  protected override firstUpdated(): void {
-    this.measureViewport();
-    this.setupResizeObserver();
-    this.emitRangeChange();
-  }
-
   protected override updated(): void {
-    this.measureViewport();
-    this.emitRangeChange();
+    if (!this.isConnected) return;
+    const viewport = this.viewportElement;
+    if (viewport !== this.observedViewport) {
+      this.resizeObserver?.disconnect();
+      this.observedViewport = viewport;
+      if (viewport && typeof ResizeObserver === "function") {
+        this.resizeObserver = new ResizeObserver(() => this.measureViewport());
+        this.resizeObserver.observe(viewport);
+      }
+    }
+    if (!this.measureViewport()) this.emitRangeChange();
   }
 
   protected override render() {
@@ -155,7 +161,7 @@ export class CindorVirtualList<T = unknown> extends LitElement {
 
     return html`
       <div class="surface" part="surface" style=${`height:${this.height};`}>
-        <div class="viewport" part="viewport" @scroll=${this.handleScroll}>
+        <div class="viewport" part="viewport" role="list" tabindex="0" @scroll=${this.handleScroll}>
           <div class="canvas" part="canvas" style=${`height:${this.totalHeight}px;`}>
             ${range.indexes.map((index) => this.renderRow(index))}
           </div>
@@ -176,6 +182,8 @@ export class CindorVirtualList<T = unknown> extends LitElement {
         data-index=${String(index)}
         data-key=${this.getItemKey(detail)}
         role="listitem"
+        aria-posinset=${index + 1}
+        aria-setsize=${this.items.length}
         style=${`top:${top}px;height:${this.itemHeight}px;`}
       >
         ${this.renderItem ? this.renderItem(detail) : this.renderDefaultItem(item)}
@@ -220,9 +228,9 @@ export class CindorVirtualList<T = unknown> extends LitElement {
     }
 
     const height = this.viewportHeight > 0 ? this.viewportHeight : this.itemHeight * 4;
-    const visibleStartIndex = Math.max(0, Math.floor(this.viewportScrollTop / this.itemHeight));
-    const visibleCount = Math.max(1, Math.ceil(height / this.itemHeight));
-    const visibleEndIndex = Math.min(this.items.length - 1, visibleStartIndex + visibleCount - 1);
+    const top = Math.max(0, Math.min(this.viewportScrollTop, this.totalHeight - height));
+    const visibleStartIndex = Math.floor(top / this.itemHeight);
+    const visibleEndIndex = Math.min(this.items.length, Math.ceil((top + height) / this.itemHeight)) - 1;
     const renderedStartIndex = Math.max(0, visibleStartIndex - this.overscan);
     const renderedEndIndex = Math.min(this.items.length - 1, visibleEndIndex + this.overscan);
     const indexes = Array.from(
@@ -269,22 +277,14 @@ export class CindorVirtualList<T = unknown> extends LitElement {
     );
   }
 
-  private setupResizeObserver(): void {
-    const viewport = this.viewportElement;
-    if (!viewport || this.resizeObserver || typeof ResizeObserver !== "function") {
-      return;
-    }
-
-    this.resizeObserver = new ResizeObserver(() => {
-      this.measureViewport();
-      this.requestUpdate();
-    });
-
-    this.resizeObserver.observe(viewport);
-  }
-
-  private measureViewport(): void {
-    this.viewportHeight = this.viewportElement?.clientHeight ?? 0;
+  private measureViewport(): boolean {
+    const height = this.observedViewport?.clientHeight ?? 0;
+    const top = this.observedViewport?.scrollTop ?? 0;
+    if (height === this.viewportHeight && top === this.viewportScrollTop) return false;
+    this.viewportHeight = height;
+    this.viewportScrollTop = top;
+    this.requestUpdate();
+    return true;
   }
 
   private get viewportElement(): HTMLElement | null {

@@ -12,7 +12,7 @@ export class CindorDescriptionList extends LitElement {
       color: var(--fg);
     }
 
-    dl {
+    [part="list"] {
       display: grid;
       grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
       gap: var(--space-2) var(--space-4);
@@ -24,7 +24,7 @@ export class CindorDescriptionList extends LitElement {
     }
 
     @media (max-width: 720px) {
-      dl {
+      [part="list"] {
         grid-template-columns: minmax(0, 1fr);
         gap: var(--space-1);
       }
@@ -32,6 +32,6 @@ export class CindorDescriptionList extends LitElement {
   `;
 
   protected override render() {
-    return html`<dl part="list"><slot></slot></dl>`;
+    return html`<div part="list"><slot></slot></div>`;
   }
 }

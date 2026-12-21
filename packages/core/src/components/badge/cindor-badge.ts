@@ -34,7 +34,7 @@ export class CindorBadge extends LitElement {
     :host([tone="accent"]) span {
       border-color: var(--accent);
       background: var(--accent-muted);
-      color: var(--accent);
+      color: color-mix(in srgb, var(--accent) 45%, var(--fg));
     }
 
     :host([tone="success"]) span {

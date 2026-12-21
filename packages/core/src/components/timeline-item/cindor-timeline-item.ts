@@ -52,6 +52,11 @@ export class CindorTimelineItem extends LitElement {
     }
   `;
 
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.setAttribute("role", "listitem");
+  }
+
   protected override render() {
     return html`
       <div class="surface" part="surface">

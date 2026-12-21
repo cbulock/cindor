@@ -91,9 +91,23 @@ export class BaseInputElement extends FormAssociatedElement {
 
   protected defaultValue = "";
 
+  private labelObserver?: MutationObserver;
+
+  private handleLabelClick = (event: MouseEvent): void => {
+    if (event.composedPath()[0] === this && !this.effectiveDisabled) this.focus();
+  };
+
   override connectedCallback(): void {
     super.connectedCallback();
-    this.defaultValue = this.getAttribute("value") ?? this.value;
+    this.addEventListener("click", this.handleLabelClick);
+    if (this.hasUpdated) this.requestUpdate();
+    else this.defaultValue = this.getAttribute("value") ?? this.value;
+  }
+
+  override disconnectedCallback(): void {
+    this.labelObserver?.disconnect();
+    this.removeEventListener("click", this.handleLabelClick);
+    super.disconnectedCallback();
   }
 
   checkValidity(): boolean {
@@ -114,6 +128,7 @@ export class BaseInputElement extends FormAssociatedElement {
 
   formResetCallback(): void {
     this.value = this.defaultValue;
+    if (this.inputElement) this.inputElement.value = this.value;
     this.syncFormState();
   }
 
@@ -141,7 +156,6 @@ export class BaseInputElement extends FormAssociatedElement {
         <input
           id=${this.controlId}
           part="control"
-          .value=${live(this.value)}
           aria-describedby=${ifDefined(resolvedDescriptionText ? this.controlDescriptionId : undefined)}
           autocomplete=${ifDefined(this.resolvedAutocomplete)}
           ?disabled=${this.effectiveDisabled}
@@ -154,6 +168,7 @@ export class BaseInputElement extends FormAssociatedElement {
           ?required=${this.required}
           step=${ifDefined(this.step || undefined)}
           type=${this.inputType}
+          .value=${live(this.value)}
           @keydown=${this.handleKeyDown}
           @invalid=${this.handleControlInvalid}
           @select=${this.handleControlSelect}
@@ -173,6 +188,13 @@ export class BaseInputElement extends FormAssociatedElement {
   }
 
   protected override updated(): void {
+    this.labelObserver?.disconnect();
+    if (this.isConnected) {
+      for (const label of Array.from(this.internals?.labels ?? [])) {
+        this.labelObserver ??= new MutationObserver(() => this.requestUpdate());
+        this.labelObserver.observe(label, { characterData: true, childList: true, subtree: true });
+      }
+    }
     this.syncFormState();
   }
 
@@ -207,15 +229,16 @@ export class BaseInputElement extends FormAssociatedElement {
   };
 
   protected syncFormState(): void {
+    // Native typed inputs sanitize values (for example an invalid number becomes empty).
+    const input = this.inputElement;
+    if (input && this.value !== input.value) this.value = input.value;
     if (this.effectiveDisabled) {
       this.setFormValue(null);
       return;
     }
 
     this.setFormValue(this.value);
-    if (this.inputElement) {
-      this.setValidityFrom(this.inputElement);
-    }
+    if (input) this.setValidityFrom(input);
   }
 
   protected get inputElement(): HTMLInputElement | null {
@@ -271,9 +294,7 @@ export class BaseInputElement extends FormAssociatedElement {
   }
 
   protected get resolvedLabelText(): string {
-    const ariaLabelledBy = this.resolveReferencedText(this.getAttribute("aria-labelledby"));
-    const ariaLabel = this.normalizeA11yText(this.getAttribute("aria-label"));
-    return ariaLabelledBy || ariaLabel;
+    return this.controlLabel;
   }
 
   protected get resolvedDescriptionText(): string {
@@ -295,6 +316,8 @@ export class BaseInputElement extends FormAssociatedElement {
 export class CindorInput extends BaseInputElement {
   static properties = {
     ...BaseInputElement.properties,
+    // A generic input can switch to or from password mode at any time.
+    value: { reflect: false },
     type: { reflect: true }
   };
 

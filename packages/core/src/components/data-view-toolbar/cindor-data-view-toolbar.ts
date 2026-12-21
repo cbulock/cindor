@@ -78,7 +78,7 @@ export class CindorDataViewToolbar extends LitElement {
 
     .count[data-tone="accent"] {
       background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-      color: var(--accent);
+      color: color-mix(in srgb, var(--accent) 45%, var(--fg));
     }
 
     .meta {

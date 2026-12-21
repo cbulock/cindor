@@ -51,13 +51,16 @@ export const Default = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const host = canvasElement.querySelector<CindorForm>("cindor-form")!;
     await host.updateComplete;
-    const form = host.shadowRoot!.querySelector("form")!;
+    const form = host.querySelector("form")!;
     host.addEventListener("formdata", (event) => {
       if (event instanceof FormDataEvent) {
         event.formData.set("source", "story");
       }
     }, { once: true });
     const formData = new FormData(form);
+    await expect(formData.get("projectName")).toBe("");
+    await expect(formData.get("notifyComments")).toBe("on");
+    await expect(formData.has("notifyLaunch")).toBe(false);
     await expect(formData.get("source")).toBe("story");
   }
 };

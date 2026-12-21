@@ -49,7 +49,7 @@ export class CindorDateTimePicker extends FormAssociatedElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.defaultValue = this.getAttribute("value") ?? this.value;
+    if (!this.hasUpdated) this.defaultValue = this.getAttribute("value") ?? this.value;
     this.syncSplitValues();
   }
 
@@ -103,9 +103,11 @@ export class CindorDateTimePicker extends FormAssociatedElement {
   }
 
   protected override render() {
+    const label = this.controlLabel;
     return html`
       <div class="surface" part="surface">
         <cindor-date-picker
+          aria-label=${label ? `Date for ${label}` : "Date"}
           .value=${this.dateValue}
           ?disabled=${this.effectiveDisabled}
           ?required=${this.required}
@@ -113,6 +115,7 @@ export class CindorDateTimePicker extends FormAssociatedElement {
           @input=${this.handleDateInput}
         ></cindor-date-picker>
         <cindor-time-input
+          aria-label=${label ? `Time for ${label}` : "Time"}
           .value=${this.timeValue}
           ?disabled=${this.effectiveDisabled}
           ?required=${this.required}

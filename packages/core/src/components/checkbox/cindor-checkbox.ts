@@ -38,7 +38,7 @@ export class CindorCheckbox extends FormAssociatedElement {
     }
 
     input:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
     }
   `;
@@ -61,7 +61,7 @@ export class CindorCheckbox extends FormAssociatedElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.defaultChecked = this.hasAttribute("checked");
+    if (!this.hasUpdated) this.defaultChecked = this.checked;
   }
 
   checkValidity(): boolean {

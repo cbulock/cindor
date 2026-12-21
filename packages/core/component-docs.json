@@ -529,6 +529,15 @@
       "modulePath": "packages/core/src/components/button/cindor-button.ts",
       "properties": [
         {
+          "attributeName": null,
+          "defaultValue": "true",
+          "description": "",
+          "name": "formAssociated",
+          "reflects": false,
+          "type": "boolean",
+          "values": null
+        },
+        {
           "attributeName": "disabled",
           "defaultValue": "false",
           "description": "",
@@ -573,6 +582,18 @@
         }
       ],
       "methods": [
+        {
+          "description": "",
+          "name": "formDisabledCallback",
+          "parameters": [
+            {
+              "name": "disabled",
+              "optional": false,
+              "type": "boolean"
+            }
+          ],
+          "returnType": "void"
+        },
         {
           "description": "",
           "name": "focus",
@@ -4056,6 +4077,12 @@
       "methods": [
         {
           "description": "",
+          "name": "formResetCallback",
+          "parameters": [],
+          "returnType": "void"
+        },
+        {
+          "description": "",
           "name": "formDisabledCallback",
           "parameters": [
             {
@@ -4667,6 +4694,15 @@
           "values": null
         },
         {
+          "attributeName": "value",
+          "defaultValue": "\"\"",
+          "description": "",
+          "name": "value",
+          "reflects": false,
+          "type": "string",
+          "values": null
+        },
+        {
           "attributeName": "autocomplete",
           "defaultValue": "\"\"",
           "description": "",
@@ -4761,15 +4797,6 @@
           "defaultValue": "\"\"",
           "description": "",
           "name": "step",
-          "reflects": true,
-          "type": "string",
-          "values": null
-        },
-        {
-          "attributeName": "value",
-          "defaultValue": "\"\"",
-          "description": "",
-          "name": "value",
           "reflects": true,
           "type": "string",
           "values": null
@@ -6547,6 +6574,15 @@
           "values": null
         },
         {
+          "attributeName": "value",
+          "defaultValue": "\"\"",
+          "description": "",
+          "name": "value",
+          "reflects": false,
+          "type": "string",
+          "values": null
+        },
+        {
           "attributeName": "disabled",
           "defaultValue": "false",
           "description": "",
@@ -6632,15 +6668,6 @@
           "defaultValue": "\"\"",
           "description": "",
           "name": "step",
-          "reflects": true,
-          "type": "string",
-          "values": null
-        },
-        {
-          "attributeName": "value",
-          "defaultValue": "\"\"",
-          "description": "",
-          "name": "value",
           "reflects": true,
           "type": "string",
           "values": null
@@ -6924,6 +6951,12 @@
         }
       ],
       "methods": [
+        {
+          "description": "",
+          "name": "formAssociatedCallback",
+          "parameters": [],
+          "returnType": "void"
+        },
         {
           "description": "",
           "name": "checkValidity",
@@ -7836,7 +7869,7 @@
     },
     {
       "className": "CindorSideNav",
-      "description": "Keyboard-accessible side navigation landmark with nested sections.\n\nUse direct child `cindor-side-nav-item` elements, optionally nesting them to\ncreate collapsible sections.",
+      "description": "Keyboard-accessible side navigation landmark with nested sections.\r\n\r\nUse direct child `cindor-side-nav-item` elements, optionally nesting them to\r\ncreate collapsible sections.",
       "modulePath": "packages/core/src/components/side-nav/cindor-side-nav.ts",
       "properties": [],
       "methods": [],
@@ -9862,7 +9895,7 @@
     },
     {
       "className": "CindorTreeGrid",
-      "description": "Hierarchical table surface that composes the shared data-table behaviors.",
+      "description": "Hierarchical table surface that composes the shared data-table behaviors.\n\nSort and search accessors receive the original zero-based sibling index and the rendered data table.",
       "modulePath": "packages/core/src/components/tree-grid/cindor-tree-grid.ts",
       "properties": [
         {

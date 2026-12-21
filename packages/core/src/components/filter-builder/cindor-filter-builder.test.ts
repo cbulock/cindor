@@ -28,6 +28,37 @@ describe("cindor-filter-builder", () => {
     document.body.innerHTML = "";
   });
 
+  it("retains the JSON syntax error when reporting an invalid value", async () => {
+    const element = document.createElement("cindor-filter-builder") as CindorFilterBuilder;
+    document.body.append(element);
+    await element.updateComplete;
+    element.value = "{";
+    await expect(element.updateComplete).rejects.toMatchObject({
+      message: expect.stringContaining("Invalid cindor-filter-builder value JSON: "),
+      cause: expect.any(SyntaxError)
+    });
+  });
+
+  it("restores a supplied model even when fields arrive after connection", async () => {
+    const element = document.createElement("cindor-filter-builder") as CindorFilterBuilder;
+    const initial = {
+      type: "group", id: "saved", logic: "or",
+      children: [{ type: "rule", id: "name", field: "owner", operator: "contains", value: "Alex" }]
+    };
+    element.value = JSON.stringify(initial);
+    document.body.append(element);
+    await element.updateComplete;
+    element.fields = fields;
+    await element.updateComplete;
+    expect(JSON.parse(element.value)).toEqual(initial);
+    element.value = JSON.stringify({ ...initial, logic: "and" });
+    await element.updateComplete;
+    document.body.append(element);
+    element.formResetCallback();
+    await element.updateComplete;
+    expect(JSON.parse(element.value)).toEqual(initial);
+  });
+
   it(
     "initializes a default rule from the provided fields",
     async () => {

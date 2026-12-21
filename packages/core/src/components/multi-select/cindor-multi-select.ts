@@ -111,7 +111,7 @@ export class CindorMultiSelect extends FormAssociatedElement {
     }
 
     .chip-remove:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
     }
 
@@ -135,7 +135,7 @@ export class CindorMultiSelect extends FormAssociatedElement {
     }
 
     input:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
     }
 
     input:disabled {
@@ -245,7 +245,7 @@ export class CindorMultiSelect extends FormAssociatedElement {
 
     return html`
       <div class="surface">
-        <slot @slotchange=${this.handleSlotChange}></slot>
+        <div hidden><slot @slotchange=${this.handleSlotChange}></slot></div>
         <div class="control" part="control" @pointerdown=${this.handleControlPointerDown}>
           ${selectedOptions.length > 0
             ? html`

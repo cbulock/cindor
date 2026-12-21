@@ -89,7 +89,7 @@ export class CindorRatingInput extends FormAssociatedElement {
     }
 
     .clear:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
       border-radius: var(--radius-sm);
     }
@@ -118,7 +118,7 @@ export class CindorRatingInput extends FormAssociatedElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.defaultValue = Number(this.getAttribute("value") ?? this.value);
+    if (!this.hasUpdated) this.defaultValue = Number(this.getAttribute("value") ?? this.value);
   }
 
   checkValidity(): boolean {

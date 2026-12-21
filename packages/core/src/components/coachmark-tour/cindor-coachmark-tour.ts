@@ -144,7 +144,7 @@ export class CindorCoachmarkTour extends LitElement {
 
     .button:focus-visible,
     .surface:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
     }
 

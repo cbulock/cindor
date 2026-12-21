@@ -67,7 +67,7 @@ export class CindorPasswordInput extends BaseInputElement {
     }
 
     .toggle:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
     }
 
@@ -80,6 +80,7 @@ export class CindorPasswordInput extends BaseInputElement {
 
   static properties = {
     ...BaseInputElement.properties,
+    value: { reflect: false },
     revealPassword: { state: true },
   };
 
