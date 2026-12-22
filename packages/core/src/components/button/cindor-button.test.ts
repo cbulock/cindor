@@ -3,6 +3,22 @@ import "../../register.js";
 import { CindorButton } from "./cindor-button.js";
 
 describe("cindor-button", () => {
+  it.each(["submit", "reset"])("honors cancellation of %s on the host and its ancestors", async type => {
+    document.body.innerHTML = `<form><cindor-button type="${type}">Act</cindor-button></form>`;
+    const host = document.querySelector("cindor-button") as CindorButton;
+    await host.updateComplete;
+    const form = document.querySelector("form")!;
+    const action = vi.fn();
+    form.requestSubmit = form.reset = action;
+    host.addEventListener("click", event => event.preventDefault(), { once: true });
+    host.click();
+    form.addEventListener("click", event => event.preventDefault(), { once: true });
+    host.click();
+    expect(action).not.toHaveBeenCalled();
+    host.click();
+    expect(action).toHaveBeenCalledTimes(1);
+  });
+
   it("renders a native button and forwards text content", async () => {
     const element = document.createElement("cindor-button") as CindorButton;
     element.textContent = "Save";

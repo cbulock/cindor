@@ -42,8 +42,8 @@ describe("cindor-transfer-list", () => {
     const availableSelect = element.renderRoot.querySelector('[part="available-select"]') as HTMLSelectElement;
     const selectedSelect = element.renderRoot.querySelector('[part="selected-select"]') as HTMLSelectElement;
 
-    expect(availableSelect.hasAttribute("aria-label")).toBe(false);
-    expect(selectedSelect.hasAttribute("aria-label")).toBe(false);
+    expect(availableSelect.getAttribute("aria-label")).toBe(element.availableLabel);
+    expect(selectedSelect.getAttribute("aria-label")).toBe(element.selectedLabel);
   });
 
   it("moves selected available options into the chosen list", async () => {

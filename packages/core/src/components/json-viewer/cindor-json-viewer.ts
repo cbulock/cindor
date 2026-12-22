@@ -37,28 +37,17 @@ export class CindorJsonViewer extends LitElement {
     :host {
       display: block;
       color: var(--fg);
-      --cindor-json-viewer-background: var(--surface-inverse);
-      --cindor-json-viewer-border: var(--border);
-      --cindor-json-viewer-font-family: var(--font-mono);
-      --cindor-json-viewer-line-color: color-mix(in srgb, var(--border) 72%, transparent);
-    }
-
-    :host-context([data-theme="dark"]),
-    :host-context([data-theme="retro"]) {
-      --cindor-json-viewer-background: var(--bg);
-      --cindor-json-viewer-border: var(--border-strong);
-      --cindor-json-viewer-line-color: color-mix(in srgb, var(--border-strong) 78%, transparent);
     }
 
     .surface {
       display: grid;
       gap: var(--space-3);
       padding: var(--space-4);
-      border: 1px solid var(--cindor-json-viewer-border);
+      border: 1px solid var(--cindor-json-viewer-border, var(--border));
       border-radius: var(--radius-xl);
-      background: var(--cindor-json-viewer-background);
+      background: var(--cindor-json-viewer-background, var(--surface-inverse));
       color: var(--fg);
-      font-family: var(--cindor-json-viewer-font-family);
+      font-family: var(--cindor-json-viewer-font-family, var(--font-mono));
       font-size: var(--text-sm);
       line-height: var(--leading-code);
       letter-spacing: var(--tracking-code);
@@ -68,7 +57,7 @@ export class CindorJsonViewer extends LitElement {
     .empty,
     .invalid {
       margin: 0;
-      color: var(--fg-muted);
+      color: var(--cindor-json-viewer-muted, #b8b3a2);
       font-family: var(--font-sans);
       font-size: var(--text-sm);
       letter-spacing: normal;
@@ -91,7 +80,7 @@ export class CindorJsonViewer extends LitElement {
     }
 
     summary:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       border-radius: var(--radius-sm);
       box-shadow: var(--ring-focus);
     }
@@ -107,7 +96,7 @@ export class CindorJsonViewer extends LitElement {
 
     .summary::before {
       content: "▸";
-      color: var(--fg-muted);
+      color: var(--cindor-json-viewer-muted, #b8b3a2);
       transform-origin: center;
       transition: transform var(--duration-fast) var(--ease-out);
     }
@@ -122,7 +111,7 @@ export class CindorJsonViewer extends LitElement {
       margin-block-start: var(--space-2);
       margin-inline-start: var(--space-4);
       padding-inline-start: var(--space-3);
-      border-inline-start: 1px solid var(--cindor-json-viewer-line-color);
+      border-inline-start: 1px solid var(--cindor-json-viewer-line-color, color-mix(in srgb, var(--border) 72%, transparent));
     }
 
     .row {
@@ -139,7 +128,7 @@ export class CindorJsonViewer extends LitElement {
 
     .meta,
     .separator {
-      color: var(--fg-muted);
+      color: var(--cindor-json-viewer-muted, #b8b3a2);
     }
 
     .value-string {

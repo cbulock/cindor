@@ -1,5 +1,7 @@
 import { css, html, LitElement } from "lit";
 
+import { floatingMenuStyles } from "../shared/control-styles.js";
+
 /**
  * Right-click menu surface that composes Cindor menu primitives.
  *
@@ -19,31 +21,10 @@ export class CindorContextMenu extends LitElement {
       min-width: 0;
     }
 
+    ${floatingMenuStyles}
+
     .menu {
-      position: fixed;
       z-index: 30;
-      opacity: 0;
-      transform: translateY(-4px);
-    }
-
-    .menu[hidden] {
-      display: none;
-    }
-
-    :host([open]) .menu {
-      animation: cindor-context-menu-enter var(--duration-base) var(--ease-out) forwards;
-    }
-
-    @keyframes cindor-context-menu-enter {
-      from {
-        opacity: 0;
-        transform: translateY(-4px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
     }
   `;
 
@@ -235,7 +216,7 @@ export class CindorContextMenu extends LitElement {
       return;
     }
 
-    this.triggerNode.setAttribute("aria-controls", this.menuId);
+    // The popup is in a child shadow tree, outside the trigger’s ID reference scope.
     this.triggerNode.setAttribute("aria-expanded", String(this.open));
     this.triggerNode.setAttribute("aria-haspopup", "menu");
 
@@ -283,7 +264,6 @@ export class CindorContextMenu extends LitElement {
 
     this.triggerNode.removeEventListener("contextmenu", this.handleContextMenu);
     this.triggerNode.removeEventListener("keydown", this.handleTriggerKeydown);
-    this.triggerNode.removeAttribute("aria-controls");
     this.triggerNode.removeAttribute("aria-expanded");
     this.triggerNode.removeAttribute("aria-haspopup");
     if (this.synthesizedTriggerRole) {

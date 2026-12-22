@@ -25,7 +25,6 @@ export class CindorToast extends LitElement {
       background: var(--surface-raised, var(--surface));
       color: var(--fg);
       box-shadow: var(--shadow-md);
-      animation: cindor-toast-enter var(--duration-base) var(--ease-out);
     }
 
     :host([tone="success"]) div {
@@ -66,15 +65,15 @@ export class CindorToast extends LitElement {
       }
     }
 
-    @keyframes cindor-toast-enter {
-      from {
-        opacity: 0;
-        transform: translateY(6px);
+    @media (prefers-reduced-motion: no-preference) {
+      div {
+        animation: cindor-toast-enter var(--duration-base) var(--ease-out);
       }
 
-      to {
-        opacity: 1;
-        transform: translateY(0);
+      @keyframes cindor-toast-enter {
+        from {
+          transform: translateY(6px);
+        }
       }
     }
   `;

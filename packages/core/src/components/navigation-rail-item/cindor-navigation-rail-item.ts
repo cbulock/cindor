@@ -47,7 +47,7 @@ export class CindorNavigationRailItem extends LitElement {
     }
 
     .item:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
     }
 
@@ -106,10 +106,18 @@ export class CindorNavigationRailItem extends LitElement {
     this.controlElement?.focus(options);
   }
 
+  private hasLabelContent = false;
+
+  private handleLabelChange = (event: Event): void => {
+    const slot = event.currentTarget as HTMLSlotElement;
+    this.hasLabelContent = slot.assignedNodes().some(node => node.nodeType === Node.ELEMENT_NODE || node.textContent?.trim());
+    this.requestUpdate();
+  };
+
   protected override render() {
     const body = html`
       <span class="icon" part="icon"><slot name="start"></slot></span>
-      <span class="label" part="label"><slot>${this.label || this.value || "Untitled"}</slot></span>
+      <span class="label" part="label"><slot @slotchange=${this.handleLabelChange}></slot>${this.hasLabelContent ? nothing : this.label || this.value || "Untitled"}</span>
     `;
 
     return this.href !== ""

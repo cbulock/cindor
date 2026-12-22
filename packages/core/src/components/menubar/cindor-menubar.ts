@@ -83,13 +83,67 @@ export class CindorMenubar extends LitElement {
     }
   `;
 
+  private activeItem?: HTMLElement;
+  private readonly managed = new Map<HTMLElement, { role: string | null; tabindex: string | null }>();
+  private readonly observer = new MutationObserver(() => this.syncItems());
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.observer.observe(this, { attributes: true, attributeFilter: ["disabled"], childList: true, subtree: true });
+    if (this.hasUpdated) this.requestUpdate();
+  }
+
+  override disconnectedCallback(): void {
+    this.observer.disconnect();
+    this.restoreItems();
+    super.disconnectedCallback();
+  }
+
+  private restoreItems(): void {
+    for (const [target, saved] of this.managed) {
+      for (const [name, value] of Object.entries(saved)) {
+        if (value === null) target.removeAttribute(name);
+        else target.setAttribute(name, value);
+      }
+    }
+    this.managed.clear();
+  }
+
+  private syncItems(): void {
+    if (!this.isConnected) return;
+    this.restoreItems();
+    const items = this.menubarItems;
+    if (!this.activeItem || !items.includes(this.activeItem)) this.activeItem = items[0];
+    for (const item of this.allItems) {
+      const button = item.shadowRoot?.querySelector("cindor-button") ?? item;
+      const target = button.shadowRoot?.querySelector<HTMLElement>("button, a") ?? item;
+      if (target === item && item.localName.startsWith("cindor-")) continue;
+      this.managed.set(target, { role: target.getAttribute("role"), tabindex: target.getAttribute("tabindex") });
+      target.setAttribute("role", "menuitem");
+      target.tabIndex = item === this.activeItem ? 0 : -1;
+    }
+  }
+
   protected override render() {
-    return html`<div class="menubar" part="menubar" @keydown=${this.handleKeyDown}><slot @slotchange=${this.handleSlotChange}></slot></div>`;
+    return html`
+      <div class="menubar" part="menubar" @keydown=${this.handleKeyDown} @focusin=${this.handleFocusIn}>
+        <slot @slotchange=${this.handleSlotChange}></slot>
+      </div>
+    `;
   }
 
   protected override updated(): void {
     this.syncA11y();
   }
+
+  private handleFocusIn = (event: FocusEvent): void => {
+    const items = this.menubarItems;
+    const focused = items[findCurrentIndexFromPath(event.composedPath(), items)];
+    if (focused && focused !== this.activeItem) {
+      this.activeItem = focused;
+      this.syncItems();
+    }
+  };
 
   private handleKeyDown = (event: KeyboardEvent): void => {
     const items = this.menubarItems;
@@ -118,6 +172,7 @@ export class CindorMenubar extends LitElement {
     }
 
     menubar.setAttribute("role", "menubar");
+    queueMicrotask(() => this.syncItems());
     for (const attributeName of ["aria-label", "aria-labelledby", "aria-describedby"]) {
       const value = this.getAttribute(attributeName);
       if (value === null || value === "") {
@@ -129,11 +184,13 @@ export class CindorMenubar extends LitElement {
   }
 
   private focusItem(item: HTMLElement | undefined): void {
+    this.activeItem = item;
+    this.syncItems();
     item?.focus();
   }
 
   private collectItems(root: Element): HTMLElement[] {
-    const matchesSelf = menubarItemSelectors.some((selector) => root.matches(selector)) && !this.isDisabled(root as HTMLElement);
+    const matchesSelf = menubarItemSelectors.some((selector) => root.matches(selector));
     if (matchesSelf) {
       return [root as HTMLElement];
     }
@@ -150,6 +207,10 @@ export class CindorMenubar extends LitElement {
   }
 
   private get menubarItems(): HTMLElement[] {
+    return this.allItems.filter(item => !this.isDisabled(item));
+  }
+
+  private get allItems(): HTMLElement[] {
     const slot = this.renderRoot.querySelector("slot");
     const assigned = slot?.assignedElements({ flatten: true }) ?? [];
     return assigned.flatMap((element) => this.collectItems(element));

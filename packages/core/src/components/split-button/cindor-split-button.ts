@@ -3,6 +3,7 @@ import { css, html, LitElement } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 
 import type { ButtonType, ButtonVariant } from "../button/cindor-button.js";
+import { floatingMenuStyles } from "../shared/control-styles.js";
 import { attachFloatingPosition } from "../shared/floating-position.js";
 
 /**
@@ -56,32 +57,11 @@ export class CindorSplitButton extends LitElement {
       --cindor-button-min-width: 44px;
     }
 
+    ${floatingMenuStyles}
+
     cindor-menu.menu {
-      position: fixed;
       max-height: calc(100vh - 16px);
       z-index: 20;
-      opacity: 0;
-      transform: translateY(-4px);
-    }
-
-    :host([open]) cindor-menu.menu {
-      animation: cindor-split-button-enter var(--duration-base) var(--ease-out) forwards;
-    }
-
-    cindor-menu.menu[hidden] {
-      display: none;
-    }
-
-    @keyframes cindor-split-button-enter {
-      from {
-        opacity: 0;
-        transform: translateY(-4px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
     }
   `;
 

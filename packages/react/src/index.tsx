@@ -108,6 +108,7 @@ import {
   CindorTabPanel as CindorTabPanelElement,
   CindorTabs as CindorTabsElement,
   CindorAccordion as CindorAccordionElement,
+  CindorTreeGrid as CindorTreeGridElement,
   CindorTreeItem as CindorTreeItemElement,
   CindorTreeView as CindorTreeViewElement,
   CindorStatCard as CindorStatCardElement,
@@ -1061,6 +1062,18 @@ export const CindorAccordion = createComponent({
   elementClass: CindorAccordionElement,
   events: {
     onToggle: "toggle" as EventName<ToggleEvent>
+  }
+});
+
+export const CindorTreeGrid = createComponent({
+  react: React,
+  tagName: "cindor-tree-grid",
+  elementClass: CindorTreeGridElement,
+  events: {
+    onPageChange: "page-change" as EventName<CustomEvent<import("cindor-ui-core").DataTablePageChangeDetail>>,
+    onRowToggle: "row-toggle" as EventName<CustomEvent<import("cindor-ui-core").TreeGridToggleDetail>>,
+    onSearchChange: "search-change" as EventName<CustomEvent<import("cindor-ui-core").DataTableSearchChangeDetail>>,
+    onSortChange: "sort-change" as EventName<CustomEvent<{ sortKey: string; sortDirection: import("cindor-ui-core").DataTableSortDirection }>>
   }
 });
 

@@ -9,6 +9,7 @@ export type ButtonType = "button" | "submit" | "reset";
 
 /** @fires {MouseEvent} click - Uses the native click event from the button control. */
 export class CindorButton extends LitElement {
+  static readonly formAssociated = true;
   private static nextFormId = 0;
   private static nextA11yId = 0;
 
@@ -72,7 +73,7 @@ export class CindorButton extends LitElement {
     }
 
     button:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
     }
 
@@ -110,8 +111,16 @@ export class CindorButton extends LitElement {
   iconOnly = false;
   type: ButtonType = "button";
   variant: ButtonVariant = "solid";
+  private formDisabled = false;
+
+  formDisabledCallback(disabled: boolean): void {
+    this.formDisabled = disabled;
+    if (this.isUpdatePending) queueMicrotask(() => this.requestUpdate());
+    this.requestUpdate();
+  }
+
   private readonly generatedA11yId = `${this.localName}-${CindorButton.nextA11yId++}-control`;
-  private readonly generatedFormId = `cindor-form-${CindorButton.nextFormId++}`;
+  private readonly generatedFormId = `cindor-button-form-${CindorButton.nextFormId++}`;
   private readonly hostA11yObserver = new MutationObserver(() => {
     this.requestUpdate();
   });
@@ -123,7 +132,7 @@ export class CindorButton extends LitElement {
     super.connectedCallback();
     this.requestUpdate();
     this.hostA11yObserver.observe(this, {
-      attributeFilter: buttonA11yObservedAttributes,
+      attributeFilter: [...buttonA11yObservedAttributes, "form"],
       attributes: true
     });
   }
@@ -143,19 +152,22 @@ export class CindorButton extends LitElement {
   }
 
   protected override render() {
+    const formId = this.associatedFormId;
     return html`
       <button
         class="cindor-button__control"
         part="control"
-        ?disabled=${this.disabled}
-        form=${ifDefined(this.associatedFormId)}
+        ?disabled=${this.disabled || this.formDisabled}
+        form=${ifDefined(formId)}
         type=${this.resolvedType}
-        @click=${this.handleButtonClick}
       >
         <slot class="icon-slot" name="start-icon" part="start-icon"></slot>
         <span class="label" part="label"><slot></slot></span>
         <slot class="icon-slot" name="end-icon" part="end-icon"></slot>
       </button>
+      ${formId && this.resolvedType !== "button"
+        ? html`<form hidden id=${formId} @submit=${this.handleFormAction} @reset=${this.handleFormAction}></form>`
+        : null}
     `;
   }
 
@@ -163,27 +175,22 @@ export class CindorButton extends LitElement {
     this.syncButtonA11y();
   }
 
-  private handleButtonClick = (event: MouseEvent): void => {
-    if (event.defaultPrevented || this.disabled || !this.associatedForm) {
-      return;
-    }
-
-    if (this.resolvedType === "submit") {
-      event.preventDefault();
-      this.associatedForm.requestSubmit();
-      return;
-    }
-
-    if (this.resolvedType === "reset") {
-      event.preventDefault();
-      this.associatedForm.reset();
-    }
+  // The shadow-local form lets native activation finish the entire click
+  // dispatch (including host/ancestor cancellation) before forwarding an action.
+  private handleFormAction = (event: Event): void => {
+    event.preventDefault();
+    event.stopPropagation();
+    const form = this.associatedForm;
+    if (!form || this.disabled || this.formDisabled || this.matches(":disabled")) return;
+    if (event.type === "submit") form.requestSubmit();
+    else form.reset();
   };
 
   private get associatedForm(): HTMLFormElement | null {
     const explicitFormId = this.getAttribute("form");
     if (explicitFormId) {
-      const explicitForm = this.ownerDocument.getElementById(explicitFormId);
+      const root = this.getRootNode() as Document | ShadowRoot;
+      const explicitForm = root.getElementById?.(explicitFormId) ?? this.ownerDocument.getElementById(explicitFormId);
       return explicitForm instanceof HTMLFormElement ? explicitForm : null;
     }
 

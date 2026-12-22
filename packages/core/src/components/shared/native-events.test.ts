@@ -154,7 +154,7 @@ describe("native lifecycle events", () => {
 
   it("preserves the owned form's submitter and cancellation", async () => {
     const host = await mount("cindor-form");
-    const form = host.shadowRoot!.querySelector("form")!;
+    const form = host.querySelector("form")!;
     const submitter = document.createElement("button");
     form.append(submitter);
     const listener = vi.fn((event: Event) => event.preventDefault());
@@ -167,7 +167,7 @@ describe("native lifecycle events", () => {
 
   it("lets a host listener cancel an owned form reset", async () => {
     const host = await mount<LitElement & { reset(): void }>("cindor-form");
-    const form = host.shadowRoot!.querySelector("form")!;
+    const form = host.querySelector("form")!;
     const control = document.createElement("input");
     control.defaultValue = "initial";
     control.value = "edited";

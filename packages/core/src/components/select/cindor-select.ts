@@ -73,8 +73,8 @@ export class CindorSelect extends FormAssociatedElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.defaultValue = this.getAttribute("value") ?? this.value;
     this.refreshOptions();
+    if (!this.hasUpdated) this.defaultValue = this.value;
   }
 
   checkValidity(): boolean {

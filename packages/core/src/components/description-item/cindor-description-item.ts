@@ -8,7 +8,8 @@ import { css, html, LitElement } from "lit";
  */
 export class CindorDescriptionItem extends LitElement {
   static styles = css`
-    :host {
+    :host,
+    dl {
       display: contents;
     }
 
@@ -21,13 +22,16 @@ export class CindorDescriptionItem extends LitElement {
 
     .detail {
       color: var(--fg);
+      margin: 0;
     }
   `;
 
   protected override render() {
     return html`
-      <dt class="term" part="term"><slot name="term"></slot></dt>
-      <dd class="detail" part="detail"><slot></slot></dd>
+      <dl>
+        <dt class="term" part="term"><slot name="term"></slot></dt>
+        <dd class="detail" part="detail"><slot></slot></dd>
+      </dl>
     `;
   }
 }

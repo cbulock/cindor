@@ -174,7 +174,7 @@ export class CindorMarkdownEditor extends FormAssociatedElement {
     .toolbar-button:focus-visible,
     .mode-button:focus-visible,
     textarea:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
     }
 
@@ -321,7 +321,7 @@ export class CindorMarkdownEditor extends FormAssociatedElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.defaultValue = this.getAttribute("value") ?? this.value;
+    if (!this.hasUpdated) this.defaultValue = this.getAttribute("value") ?? this.value;
   }
 
   checkValidity(): boolean {

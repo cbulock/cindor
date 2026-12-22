@@ -21,6 +21,23 @@ export class CindorDrawer extends LitElement {
       display: contents;
     }
 
+    dialog {
+      position: fixed;
+      inset: 0;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      border: 0;
+      background: transparent;
+    }
+
+    dialog::backdrop {
+      background: transparent;
+    }
+
     .backdrop {
       position: fixed;
       inset: 0;
@@ -29,7 +46,9 @@ export class CindorDrawer extends LitElement {
       animation: cindor-drawer-backdrop-enter var(--duration-base) var(--ease-out);
     }
 
-    aside {
+    .sheet {
+      box-sizing: border-box;
+      overflow: auto;
       position: fixed;
       inset-block: 0;
       inline-size: min(420px, 90vw);
@@ -44,13 +63,13 @@ export class CindorDrawer extends LitElement {
       animation: cindor-drawer-enter-end var(--duration-base) var(--ease-out);
     }
 
-    :host([side="start"]) aside {
+    :host([side="start"]) .sheet {
       inset-inline-start: 0;
       border-inline-end: 1px solid var(--border);
       animation-name: cindor-drawer-enter-start;
     }
 
-    :host([side="end"]) aside {
+    :host([side="end"]) .sheet {
       inset-inline-end: 0;
       border-inline-start: 1px solid var(--border);
     }
@@ -143,19 +162,22 @@ export class CindorDrawer extends LitElement {
     super.connectedCallback();
     this.stripHostA11yAttributes();
     this.syncReferencedTextObserver();
+    if (this.open) this.requestUpdate();
   }
 
   override disconnectedCallback(): void {
+    this.releaseModal();
     this.referencedTextObserver.disconnect();
     super.disconnectedCallback();
   }
 
   close = (): void => {
+    if (!this.open) return;
     this.open = false;
     this.dispatchEvent(new Event("close", { bubbles: true, composed: true }));
   };
 
-  protected override updated(changedProperties: Map<PropertyKey, unknown>): void {
+  protected override updated(): void {
     this.syncPanelA11y();
 
     if (this.managedA11yDirty) {
@@ -163,19 +185,33 @@ export class CindorDrawer extends LitElement {
       this.managedA11yDirty = false;
     }
 
-    if (changedProperties.has("open")) {
-      if (this.open) {
-        this.previousFocusedElement = getDeepestActiveElement(this.ownerDocument);
-        queueMicrotask(() => {
-          this.panelElement?.focus();
-        });
-        return;
-      }
-
-      this.previousFocusedElement?.focus();
-      this.previousFocusedElement = null;
+    const panel = this.panelElement;
+    if (this.open && panel && !panel.open && this.isConnected) {
+      this.previousFocusedElement = getDeepestActiveElement(this.ownerDocument);
+      if (typeof panel.showModal === "function") panel.showModal();
+      else panel.open = true;
+      panel.focus();
     }
   }
+
+  protected override willUpdate(changedProperties: Map<PropertyKey, unknown>): void {
+    if (changedProperties.has("open") && !this.open) this.releaseModal();
+  }
+
+  private releaseModal(): void {
+    const panel = this.panelElement;
+    if (panel?.open) {
+      if (typeof panel.close === "function") panel.close();
+      else panel.open = false;
+    }
+    this.previousFocusedElement?.focus();
+    this.previousFocusedElement = null;
+  }
+
+  private handleCancel = (event: Event): void => {
+    event.preventDefault();
+    this.close();
+  };
 
   protected override render() {
     if (!this.open) {
@@ -183,17 +219,20 @@ export class CindorDrawer extends LitElement {
     }
 
     return html`
-      <div class="backdrop" part="backdrop" @click=${this.close}></div>
-      <aside
+      <dialog
+        @cancel=${this.handleCancel}
         part="panel"
         aria-modal="true"
         role="dialog"
         tabindex="-1"
         @keydown=${this.handlePanelKeyDown}
       >
-        <cindor-icon-button label="Close drawer" name="x" part="close-button" @click=${this.close}></cindor-icon-button>
-        <slot></slot>
-      </aside>
+        <div class="backdrop" part="backdrop" @click=${this.close}></div>
+        <div class="sheet" part="sheet">
+          <cindor-icon-button label="Close drawer" name="x" part="close-button" @click=${this.close}></cindor-icon-button>
+          <slot></slot>
+        </div>
+      </dialog>
     `;
   }
 
@@ -313,8 +352,8 @@ export class CindorDrawer extends LitElement {
     return collectFocusableElements(panel);
   }
 
-  private get panelElement(): HTMLElement | null {
-    return this.renderRoot.querySelector('[part="panel"]');
+  private get panelElement(): HTMLDialogElement | null {
+    return this.renderRoot?.querySelector<HTMLDialogElement>('[part="panel"]') ?? null;
   }
 
   private syncReferencedTextObserver(): void {

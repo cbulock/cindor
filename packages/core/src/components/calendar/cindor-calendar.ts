@@ -140,7 +140,7 @@ export class CindorCalendar extends FormAssociatedElement {
     }
 
     .day:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
     }
 
@@ -217,10 +217,12 @@ export class CindorCalendar extends FormAssociatedElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.defaultEndValue = this.getAttribute("end-value") ?? this.endValue;
-    this.defaultMonth = this.getAttribute("month") ?? this.month;
-    this.defaultStartValue = this.getAttribute("start-value") ?? this.startValue;
-    this.defaultValue = this.getAttribute("value") ?? this.value;
+    if (!this.hasUpdated) {
+      this.defaultEndValue = this.getAttribute("end-value") ?? this.endValue;
+      this.defaultMonth = this.getAttribute("month") ?? this.month;
+      this.defaultStartValue = this.getAttribute("start-value") ?? this.startValue;
+      this.defaultValue = this.getAttribute("value") ?? this.value;
+    }
     if (!parseMonthString(this.month)) {
       this.syncMonthFromSelectionOrToday();
     }

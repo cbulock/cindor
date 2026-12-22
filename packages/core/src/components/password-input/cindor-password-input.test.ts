@@ -3,6 +3,24 @@ import "../../register.js";
 import { CindorPasswordInput } from "./cindor-password-input.js";
 
 describe("cindor-password-input", () => {
+  it.each(["cindor-password-input", "cindor-input"])("keeps %s live password values out of attributes", async tag => {
+    const field = document.createElement(tag) as CindorPasswordInput;
+    if (tag === "cindor-input") field.setAttribute("type", "password");
+    field.value = "programmatic";
+    document.body.append(field);
+    await field.updateComplete;
+    expect(field.hasAttribute("value")).toBe(false);
+    const input = field.shadowRoot!.querySelector("input")!;
+    input.value = "user-entry";
+    input.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true }));
+    await field.updateComplete;
+    expect(field.value).toBe("user-entry");
+    expect(field.outerHTML).not.toContain("user-entry");
+    field.formResetCallback();
+    expect(field.value).toBe("programmatic");
+    expect(field.hasAttribute("value")).toBe(false);
+  });
+
   it("maps accessible naming attributes to internal shadow-safe references", async () => {
     const element = document.createElement("cindor-password-input") as CindorPasswordInput;
     element.setAttribute("aria-label", "Account password");

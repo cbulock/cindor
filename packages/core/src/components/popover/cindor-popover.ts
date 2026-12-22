@@ -1,4 +1,4 @@
-import { css, html, LitElement } from "lit";
+import { css, html, LitElement, nothing } from "lit";
 
 import { attachFloatingPosition } from "../shared/floating-position.js";
 import { bridgeNativeEvent } from "../shared/native-events.js";
@@ -12,6 +12,10 @@ export class CindorPopover extends LitElement {
 
     details {
       position: relative;
+    }
+
+    .interactive {
+      display: inline-block;
     }
 
     summary {
@@ -46,16 +50,48 @@ export class CindorPopover extends LitElement {
 
   open = false;
 
+  private interactiveTrigger: HTMLElement | null = null;
   private floatingCleanup?: () => void;
   private floatingPanel: HTMLElement | null = null;
   private updateFloatingPosition?: () => void;
 
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.addEventListener("keydown", this.handleKeydown);
+    this.syncTrigger();
+    if (this.hasUpdated) this.requestUpdate();
+  }
+
+  private syncTrigger = (): void => {
+    const trigger = this.querySelector<HTMLElement>(
+      ':scope > [slot="trigger"]:is(button, a[href], input, cindor-button, cindor-icon-button, cindor-link, [role="button"], [tabindex])'
+    );
+    if (trigger === this.interactiveTrigger) return;
+    this.interactiveTrigger?.removeAttribute("aria-expanded");
+    this.interactiveTrigger = trigger;
+    this.destroyFloatingPosition();
+    this.requestUpdate();
+  };
+
+  private handleKeydown = (event: KeyboardEvent): void => {
+    if (event.key !== "Escape" || !this.open || event.defaultPrevented) return;
+    event.preventDefault();
+    this.open = false;
+    this.triggerElement?.focus();
+  };
+
+  private toggleFromTrigger = (event: MouseEvent): void => {
+    if (!event.defaultPrevented) this.open = !this.open;
+  };
+
   protected override render() {
+    const slot = html`<slot name="trigger" @slotchange=${this.syncTrigger}></slot>`;
     return html`
+      ${this.interactiveTrigger
+        ? html`<span class="interactive" part="trigger" @click=${this.toggleFromTrigger}>${slot}</span>`
+        : nothing}
       <details ?open=${this.open} @toggle=${this.handleToggle}>
-        <summary part="trigger">
-          <slot name="trigger"></slot>
-        </summary>
+        ${this.interactiveTrigger ? html`<summary hidden></summary>` : html`<summary part="trigger">${slot}</summary>`}
         <div class="panel" part="panel">
           <slot></slot>
         </div>
@@ -64,11 +100,13 @@ export class CindorPopover extends LitElement {
   }
 
   protected override updated(): void {
+    this.interactiveTrigger?.setAttribute("aria-expanded", String(this.open));
     this.syncFloatingPosition();
   }
 
   override disconnectedCallback(): void {
     this.destroyFloatingPosition();
+    this.removeEventListener("keydown", this.handleKeydown);
     super.disconnectedCallback();
   }
 
@@ -124,6 +162,6 @@ export class CindorPopover extends LitElement {
   }
 
   private get triggerElement(): HTMLElement | null {
-    return this.renderRoot.querySelector("summary");
+    return this.interactiveTrigger ?? this.renderRoot.querySelector("summary");
   }
 }

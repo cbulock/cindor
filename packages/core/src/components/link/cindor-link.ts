@@ -24,7 +24,7 @@ export class CindorLink extends LitElement {
     }
 
     a:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
       border-radius: var(--radius-sm);
     }

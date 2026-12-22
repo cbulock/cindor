@@ -112,7 +112,7 @@ describe("cindor-drawer", () => {
     expect(panel?.getAttribute("role")).toBe("dialog");
     expect(panel?.getAttribute("aria-modal")).toBe("true");
     expect(panel?.getAttribute("aria-label")).toBe("Filters");
-    expect(panel?.tagName).toBe("ASIDE");
+    expect(panel?.tagName).toBe("DIALOG");
   });
 
   it("forwards aria-labelledby and aria-describedby to the dialog surface", async () => {

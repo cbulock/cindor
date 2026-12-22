@@ -210,16 +210,25 @@ export class CindorFilterBuilder extends FormAssociatedElement {
   name = "";
   value = "";
 
-  private group: FilterBuilderGroup = this.createDefaultGroup();
   private idCounter = 0;
+  private group: FilterBuilderGroup = this.createDefaultGroup();
+  private defaultValue = "";
 
   override connectedCallback(): void {
     super.connectedCallback();
+    if (this.hasUpdated) return;
     this.group = this.normalizeGroup(this.parseValue(this.value) ?? this.createDefaultGroup());
     const serialized = this.serializeGroup(this.group);
     if (this.value !== serialized) {
       this.value = serialized;
     }
+    if (this.fields.length || this.group.children.length) this.defaultValue = serialized;
+    this.syncFormState();
+  }
+
+  formResetCallback(): void {
+    this.group = this.normalizeGroup(this.parseValue(this.defaultValue || this.value) ?? this.createDefaultGroup());
+    this.value = this.serializeGroup(this.group);
     this.syncFormState();
   }
 
@@ -263,10 +272,11 @@ export class CindorFilterBuilder extends FormAssociatedElement {
     if (changedProperties.has("fields")) {
       const normalized = this.normalizeGroup(this.group);
       const serialized = this.serializeGroup(normalized);
+      // A builder mounted before its field definitions has no usable default rule yet.
+      if (!this.defaultValue && this.fields.length) this.defaultValue = serialized;
       if (serialized !== this.serializeGroup(this.group)) {
         this.group = normalized;
         this.value = serialized;
-        return;
       }
     }
 
@@ -600,6 +610,8 @@ export class CindorFilterBuilder extends FormAssociatedElement {
   }
 
   private normalizeRule(rule: FilterBuilderRule): FilterBuilderRule {
+    // Preserve serialized rules until their field definitions are available.
+    if (!this.fields.length) return { ...rule, id: rule.id || this.createId("rule") };
     const field = this.getField(rule.field) ?? this.fields[0];
     const operators = this.getOperators(field);
     const operator = operators.some((candidate) => candidate.value === rule.operator) ? rule.operator : (operators[0]?.value ?? "is");
@@ -673,7 +685,7 @@ export class CindorFilterBuilder extends FormAssociatedElement {
       parsed = JSON.parse(value);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      throw new Error(`Invalid cindor-filter-builder value JSON: ${message}`);
+      throw new Error(`Invalid cindor-filter-builder value JSON: ${message}`, { cause: error });
     }
 
     if (!parsed || typeof parsed !== "object" || (parsed as { type?: string }).type !== "group") {

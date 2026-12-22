@@ -106,7 +106,7 @@ export class CindorSearchableDropdown extends FormAssociatedElement {
 
     return html`
       <div class="surface">
-        <slot @slotchange=${this.handleSlotChange}></slot>
+        <div hidden><slot @slotchange=${this.handleSlotChange}></slot></div>
         <input
           part="control"
           .value=${live(this.open ? this.query : this.selectedLabel)}

@@ -44,6 +44,7 @@ export class CindorTooltip extends LitElement {
   private static nextId = 0;
   private floatingBubble: HTMLElement | null = null;
   private floatingCleanup?: () => void;
+  private readonly description = document.createElement("span");
   private tooltipId = `cindor-tooltip-${CindorTooltip.nextId++}`;
   private triggerNode: HTMLElement | null = null;
   private updateFloatingPosition?: () => void;
@@ -172,6 +173,11 @@ export class CindorTooltip extends LitElement {
     }
 
     if (this.open && this.hasText) {
+      this.description.hidden = true;
+      this.description.slot = "description";
+      this.description.id = this.tooltipId;
+      this.description.textContent = this.text;
+      if (this.description.parentNode !== this) this.append(this.description);
       this.writeTriggerDescriptionTokens([...this.getTriggerDescriptionTokens(this.triggerNode), this.tooltipId]);
       return;
     }
@@ -210,6 +216,7 @@ export class CindorTooltip extends LitElement {
   }
 
   private removeTooltipDescription(trigger: HTMLElement): void {
+    this.description.remove();
     this.writeTriggerDescriptionTokens(this.getTriggerDescriptionTokens(trigger));
   }
 

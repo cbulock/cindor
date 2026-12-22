@@ -2,7 +2,7 @@ import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-import { dirname, resolve } from "node:path";
+import { dirname, posix, resolve } from "node:path";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, "..");
@@ -21,8 +21,8 @@ execSync(`"${cemCommand}" analyze --litelement --globs "packages/core/src/compon
 });
 
 const manifest = JSON.parse(readFileSync(customElementsManifestPath, "utf8"));
+manifest.modules = manifest.modules.filter(module => !module.path.endsWith(".stories.ts"));
 sanitizeManifest(manifest);
-writeFileSync(customElementsManifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
 const tagByClassName = parseRegisterDefinitions(readFileSync(registerPath, "utf8"));
 const typeAliasesByModule = collectTypeAliases(manifest.modules ?? []);
 
@@ -36,10 +36,15 @@ for (const moduleDoc of manifest.modules ?? []) {
       continue;
     }
 
-    const tagName = declaration.tagName ?? tagByClassName.get(declaration.name);
+    const tagName = tagByClassName.get(declaration.name);
+    if (declaration.tagName && declaration.tagName !== tagName) {
+      throw new Error(`Tag for ${declaration.name} disagrees with register.ts: ${declaration.tagName}`);
+    }
     if (!tagName) {
       continue;
     }
+    declaration.tagName = tagName;
+    declaration.customElement = true;
 
     const aliases = typeAliasesByModule.get(moduleDoc.path) ?? new Map();
     const moduleSource = readFileSync(resolve(repoRoot, moduleDoc.path), "utf8");
@@ -108,6 +113,48 @@ for (const moduleDoc of manifest.modules ?? []) {
 }
 
 components.sort((left, right) => left.tagName.localeCompare(right.tagName));
+if (new Set(components.map(component => component.tagName)).size !== tagByClassName.size ||
+    components.length !== tagByClassName.size) {
+  throw new Error("Expected exactly one component declaration per registered tag.");
+}
+
+// Keep source paths for the workspace docs and wrapper generators. The published
+// manifest must resolve from the package root, including inherited member references.
+for (const module of manifest.modules) {
+  module.path = packagePath(module.path);
+  normalizeReferences(module, module.path);
+}
+for (const { className, modulePath, tagName } of components) {
+  manifest.modules.push({
+    kind: "javascript-module",
+    path: `dist/register/${tagName.slice("cindor-".length)}.js`,
+    exports: [{
+      kind: "custom-element-definition",
+      name: tagName,
+      declaration: { name: className, module: packagePath(modulePath) }
+    }]
+  });
+}
+manifest.modules.sort((left, right) => left.path.localeCompare(right.path));
+writeFileSync(customElementsManifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+
+function packagePath(source) {
+  return source.replace(/^\/?packages\/core\/src\//, "dist/").replace(/\.ts$/, ".js");
+}
+
+function normalizeReferences(value, modulePath) {
+  if (!value || typeof value !== "object") return;
+  if (typeof value.module === "string" && !value.package) {
+    const target = value.module.startsWith(".")
+      ? posix.join(posix.dirname(modulePath), value.module)
+      : packagePath(value.module);
+    // Internal helpers have declarations but no standalone JavaScript entry point.
+    value.module = target === "dist/components/shared/form-associated-element.js" || target === "dist/components/icon/lucide.js"
+      ? target.replace(/\.js$/, ".d.ts")
+      : target;
+  }
+  for (const child of Object.values(value)) normalizeReferences(child, modulePath);
+}
 
 writeFileSync(
   componentDocsPath,
@@ -158,6 +205,7 @@ function parseRegisterDefinitions(source) {
   const tagMap = new Map();
 
   for (const match of source.matchAll(/\[\s*"([^"]+)"\s*,\s*([A-Za-z0-9_]+)\s*\]/g)) {
+    if (tagMap.has(match[2])) throw new Error(`Duplicate registration for ${match[2]}`);
     tagMap.set(match[2], match[1]);
   }
 
@@ -232,6 +280,16 @@ function mergeSlots(documentedSlots, parsedSlots) {
 }
 
 function sanitizeManifest(manifest) {
+  // The analyzer inherits BaseInputElement's reflection flag even when
+  // the password-capable subclasses explicitly disable it.
+  for (const module of manifest.modules ?? []) {
+    for (const declaration of module.declarations ?? []) {
+      if (!["CindorInput", "CindorPasswordInput"].includes(declaration.name)) continue;
+      const value = declaration.members?.find(member => member.name === "value");
+      if (value) value.reflects = false;
+    }
+  }
+
   const dropzoneModule = (manifest.modules ?? []).find((moduleDoc) => moduleDoc.path === "packages/core/src/components/dropzone/cindor-dropzone.ts");
   const dropzoneDeclaration = (dropzoneModule?.declarations ?? []).find((declaration) => declaration.name === "CindorDropzone");
 

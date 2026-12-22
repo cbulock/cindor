@@ -58,7 +58,7 @@ export class CindorTag extends LitElement {
     }
 
     .remove-button:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
     }
 

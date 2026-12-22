@@ -33,3 +33,13 @@ export const Checked = {
     checked: true
   }
 };
+
+export const RequiredGroup = {
+  render: () => `
+    <fieldset>
+      <legend>Display density</legend>
+      <cindor-radio name="density" required value="compact">Compact</cindor-radio>
+      <cindor-radio name="density" value="comfortable">Comfortable</cindor-radio>
+    </fieldset>
+  `
+};

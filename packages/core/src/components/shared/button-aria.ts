@@ -14,6 +14,14 @@ export const buttonA11yObservedAttributes = [
 export function syncButtonAria(source: Element, target: Element): void {
   for (const attribute of buttonAriaAttributes) {
     const value = source.getAttribute(attribute);
+    if (attribute === "aria-controls" && "ariaControlsElements" in target && "ariaControlsElements" in source) {
+      const controls = source.ariaControlsElements;
+      if (controls?.length) {
+        target.ariaControlsElements = [...controls];
+        continue;
+      }
+      target.ariaControlsElements = null;
+    }
     if (value === null || value === "") {
       target.removeAttribute(attribute);
     } else if (target.getAttribute(attribute) !== value) {

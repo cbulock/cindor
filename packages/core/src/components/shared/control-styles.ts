@@ -74,12 +74,36 @@ export function createTextControlStyles(selector: string, options: TextControlSt
       }
 
       ${unsafeCSS(selector)}:focus-visible {
-        outline: none;
+        outline: 2px solid transparent;
         box-shadow: var(--ring-focus);
       }
     `
   ];
 }
+
+export const floatingMenuStyles = css`
+  cindor-menu.menu {
+    position: fixed;
+  }
+
+  cindor-menu.menu[hidden] {
+    display: none;
+  }
+
+  /* Moving the panel without fading it preserves text contrast at every frame. */
+  @media (prefers-reduced-motion: no-preference) {
+    details[open] cindor-menu.menu,
+    :host([open]) cindor-menu.menu {
+      animation: cindor-menu-enter var(--duration-base) var(--ease-out);
+    }
+
+    @keyframes cindor-menu-enter {
+      from {
+        transform: translateY(-4px);
+      }
+    }
+  }
+`;
 
 export const floatingListboxStyles = css`
   cindor-listbox {

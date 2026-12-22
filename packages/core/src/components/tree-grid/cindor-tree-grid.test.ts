@@ -141,4 +141,36 @@ describe("cindor-tree-grid", () => {
     expect(bodyRows[0]?.textContent).toContain("Platform");
     expect(bodyRows[1]?.textContent).toContain("Auth");
   });
+
+  it("uses the real table and original sibling indexes for nested search and sort callbacks", async () => {
+    const contexts: Array<[unknown, number, HTMLElement]> = [];
+    const comparisons: HTMLElement[] = [];
+    const element = await renderElement({
+      searchable: true,
+      searchQuery: "auth-1",
+      sortKey: "name",
+      sortDirection: "descending",
+      columns: [{
+        ...columns[0],
+        sortValue(row, { rowIndex, table }) {
+          contexts.push([row.name, rowIndex, table]);
+          return `${row.name}-${rowIndex}`;
+        },
+        sortComparator(left, right, { table }) {
+          comparisons.push(table);
+          return String(left).localeCompare(String(right));
+        }
+      }]
+    });
+    const table = element.renderRoot.querySelector("cindor-data-table")!;
+    expect(contexts).toHaveLength(5);
+    expect(contexts).toEqual(expect.arrayContaining([
+      ["Platform", 0, table], ["Workspace", 1, table], ["API", 0, table], ["Auth", 1, table], ["Shell", 0, table]
+    ]));
+    expect(comparisons).toEqual([table, table]);
+    const rendered = table.shadowRoot!.querySelectorAll("tbody tr");
+    expect(rendered).toHaveLength(2);
+    expect(rendered[0].textContent).toContain("Platform");
+    expect(rendered[1].textContent).toContain("Auth");
+  });
 });

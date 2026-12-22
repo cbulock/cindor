@@ -4,6 +4,35 @@ import { CindorForm } from "./cindor-form.js";
 import type { CindorOtpInput } from "../otp-input/cindor-otp-input.js";
 
 describe("cindor-form", () => {
+  it("owns nested controls across updates, preserving external associations and canceled resets", async () => {
+    document.body.innerHTML = `
+      <form id="other"></form>
+      <cindor-form method="post">
+        <div><input name="project" value="start"><input name="outside" form="other"></div>
+        <button>Save</button>
+      </cindor-form>`;
+    const host = document.querySelector("cindor-form") as CindorForm;
+    await host.updateComplete;
+    const form = host.querySelector("form")!;
+    const input = host.querySelector("input")!;
+    input.value = "edited";
+    host.description = "Changed";
+    await host.updateComplete;
+    expect(input.form).toBe(form);
+    expect(host.querySelector("button")!.form).toBe(form);
+    expect(form.method).toBe("post");
+    expect([...new FormData(form)]).toEqual([["project", "edited"]]);
+    expect(host.querySelectorAll("input")[1].form?.id).toBe("other");
+    host.addEventListener("reset", event => event.preventDefault(), { once: true });
+    host.reset();
+    expect(input.value).toBe("edited");
+    host.reset();
+    expect(input.value).toBe("start");
+    input.remove();
+    await Promise.resolve();
+    expect(input.hasAttribute("form")).toBe(false);
+  });
+
   it("honors aggregate OTP validity in checks, field errors and the summary", async () => {
     const form = document.createElement("cindor-form") as CindorForm;
     form.innerHTML = '<cindor-form-field label="Verification code"><cindor-otp-input required name="code"></cindor-otp-input></cindor-form-field>';
@@ -111,7 +140,7 @@ describe("cindor-form", () => {
     document.body.append(element);
     await element.updateComplete;
 
-    const form = element.shadowRoot?.querySelector("form") as HTMLFormElement;
+    const form = element.querySelector("form")!;
     const requestSubmit = vi.fn();
     form.requestSubmit = requestSubmit;
 
@@ -139,7 +168,7 @@ describe("cindor-form", () => {
     document.body.append(element);
     await element.updateComplete;
 
-    const form = element.shadowRoot?.querySelector("form") as HTMLFormElement;
+    const form = element.querySelector("form")!;
     form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
 
     expect(handleSubmit).toHaveBeenCalledTimes(1);

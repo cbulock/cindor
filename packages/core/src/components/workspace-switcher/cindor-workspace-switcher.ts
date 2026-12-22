@@ -68,7 +68,7 @@ export class CindorWorkspaceSwitcher extends LitElement {
     .trigger:focus-visible,
     .search:focus-visible,
     .item:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
     }
 

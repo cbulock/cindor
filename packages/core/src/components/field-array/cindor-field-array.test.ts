@@ -17,6 +17,17 @@ describe("cindor-field-array", () => {
     document.body.innerHTML = "";
   });
 
+  it("retains the JSON syntax error when reporting an invalid value", async () => {
+    const element = document.createElement("cindor-field-array") as CindorFieldArray;
+    document.body.append(element);
+    await element.updateComplete;
+    element.value = "{";
+    await expect(element.updateComplete).rejects.toMatchObject({
+      message: expect.stringContaining("Invalid cindor-field-array value JSON: "),
+      cause: expect.any(SyntaxError)
+    });
+  });
+
   it("renders the empty state when there are no items", async () => {
     const element = document.createElement("cindor-field-array") as CindorFieldArray<ContactItem>;
     document.body.append(element);

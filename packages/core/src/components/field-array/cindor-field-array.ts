@@ -395,7 +395,7 @@ export class CindorFieldArray<T = unknown> extends FormAssociatedElement {
       parsed = JSON.parse(value);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      throw new Error(`Invalid cindor-field-array value JSON: ${message}`);
+      throw new Error(`Invalid cindor-field-array value JSON: ${message}`, { cause: error });
     }
 
     if (!Array.isArray(parsed)) {

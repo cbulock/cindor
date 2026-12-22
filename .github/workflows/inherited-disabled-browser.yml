@@ -1,4 +1,4 @@
-name: Inherited disabled browser regressions
+name: Component browser regressions
 
 on:
   pull_request:
@@ -19,5 +19,14 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:disabled:browser
+      - run: npm run test:forms:browser
+      - run: npm run test:components:browser
+      - run: npm run test:components:browser
+        env:
+          BROWSER: firefox
+      - run: npm run test:components:browser
+        env:
+          BROWSER: webkit
+      - run: npm run test:storybook

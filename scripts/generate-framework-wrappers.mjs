@@ -19,6 +19,13 @@ async function main() {
   });
   const checker = program.getTypeChecker();
   const byTag = new Map(components.map(component => [component.tagName, component]));
+  const wrappers = new Map(allComponents.map(component => [component.tagName, component.exportName]));
+  if (wrappers.size !== components.length || wrappers.size !== allComponents.length ||
+      components.some(component => wrappers.get(component.tagName) !== component.className)) {
+    const missing = components.filter(component => wrappers.get(component.tagName) !== component.className);
+    throw new Error("Wrapper catalog must match the core component exports. Missing or mismatched: " +
+      missing.map(component => component.tagName).join(", "));
+  }
   for (const component of components) {
     const source = collectRegistrationSource(component, program, checker);
     const dependencies = [...new Set([

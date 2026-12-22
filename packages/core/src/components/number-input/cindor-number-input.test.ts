@@ -3,6 +3,21 @@ import "../../register.js";
 import { CindorNumberInput } from "./cindor-number-input.js";
 
 describe("cindor-number-input", () => {
+  it("uses the native empty value for an invalid number and restores it on reset", async () => {
+    const field = document.createElement("cindor-number-input") as CindorNumberInput;
+    field.value = "not a number";
+    field.required = true;
+    document.body.append(field);
+    await field.updateComplete;
+    expect(field.value).toBe("");
+    expect(field.checkValidity()).toBe(false);
+    field.value = "4";
+    await field.updateComplete;
+    field.formResetCallback();
+    expect(field.value).toBe("");
+    expect(field.checkValidity()).toBe(false);
+  });
+
   afterEach(() => {
     document.body.innerHTML = "";
   });

@@ -4,8 +4,8 @@ const meta = {
     <cindor-layout-header>
       <cindor-stack gap="2">
         <cindor-breadcrumbs>
-          <a href="#overview">Home</a>
-          <a href="#releases">Releases</a>
+          <li><a href="#overview">Home</a></li>
+          <li><a href="#releases">Releases</a></li>
         </cindor-breadcrumbs>
         <h2 style="margin: 0;">Release overview</h2>
         <cindor-stack direction="horizontal" gap="2" wrap align="center">

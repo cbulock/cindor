@@ -247,7 +247,7 @@ export class CindorDataTable extends LitElement {
     }
 
     .sort-button:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
       border-radius: var(--radius-sm);
     }
@@ -419,7 +419,7 @@ export class CindorDataTable extends LitElement {
     }
 
     .row-toggle-button:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
     }
 
@@ -667,6 +667,7 @@ export class CindorDataTable extends LitElement {
         <div
           class="table-region"
           part="table-region"
+          tabindex=${this.overflowHintVisible ? "0" : nothing}
           data-mobile-layout=${String(this.mobileLayoutActive)}
           data-overflow-start=${String(this.overflowStartVisible)}
           data-overflow-end=${String(this.overflowEndVisible)}

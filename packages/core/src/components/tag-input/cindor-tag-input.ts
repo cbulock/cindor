@@ -115,7 +115,7 @@ export class CindorTagInput extends FormAssociatedElement {
       }
 
       .chip-remove:focus-visible {
-        outline: none;
+        outline: 2px solid transparent;
         box-shadow: var(--ring-focus);
       }
 
@@ -139,7 +139,7 @@ export class CindorTagInput extends FormAssociatedElement {
       }
 
       input:focus-visible {
-        outline: none;
+        outline: 2px solid transparent;
       }
 
       input:disabled {

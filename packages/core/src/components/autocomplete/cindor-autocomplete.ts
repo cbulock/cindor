@@ -91,7 +91,7 @@ export class CindorAutocomplete extends FormAssociatedElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.defaultValue = this.getAttribute("value") ?? this.value;
+    if (!this.hasUpdated) this.defaultValue = this.getAttribute("value") ?? this.value;
     if (this.query === "") {
       this.query = this.value;
     }

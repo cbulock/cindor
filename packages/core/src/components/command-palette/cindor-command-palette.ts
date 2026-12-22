@@ -54,6 +54,14 @@ export class CindorCommandPalette extends LitElement {
       font-size: var(--text-sm);
     }
 
+    .announcement {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
     cindor-listbox {
       max-block-size: 20rem;
       overflow: auto;
@@ -108,6 +116,7 @@ export class CindorCommandPalette extends LitElement {
   `;
 
   static properties = {
+    activeIndex: { state: true },
     commands: { attribute: false },
     emptyMessage: { reflect: true, attribute: "empty-message" },
     open: { type: Boolean, reflect: true },
@@ -171,9 +180,10 @@ export class CindorCommandPalette extends LitElement {
             @select=${(event: Event) => event.stopPropagation()}
           ></cindor-search>
 
+          <span class="announcement" role="status">${commands[this.activeIndex]?.label ?? this.emptyMessage}</span>
           ${commands.length
             ? html`
-                <cindor-listbox active-index=${String(this.activeIndex)} part="listbox" @option-hover=${this.handleOptionHover}>
+                <cindor-listbox aria-label="Command results" active-index=${String(this.activeIndex)} part="listbox" @option-hover=${this.handleOptionHover}>
                   ${commands.map(
                     (command) => html`
                       <cindor-option

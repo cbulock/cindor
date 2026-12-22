@@ -157,6 +157,99 @@
   --z-scanline: 900;
 }
 
+/* Component defaults cross shadow boundaries through inheritance. Reset optional
+   retro values at each standard theme so nested providers use native controls. */
+:root,
+[data-theme='light'],
+[data-theme='dark'] {
+  --cindor-alert-accent-width: 3px;
+  --cindor-spinner-size: initial;
+  --cindor-spinner-radius: initial;
+  --cindor-spinner-border: initial;
+  --cindor-spinner-background: initial;
+  --cindor-spinner-shadow: initial;
+  --cindor-spinner-pixel: initial;
+  --cindor-spinner-animation: initial;
+  --cindor-range-appearance: initial;
+  --cindor-range-height: initial;
+  --cindor-range-background: initial;
+  --cindor-range-cursor: initial;
+  --cindor-range-track-height: initial;
+  --cindor-range-border: initial;
+  --cindor-range-radius: initial;
+  --cindor-range-track-shadow: initial;
+  --cindor-range-fill-size: initial;
+  --cindor-range-track-background: initial;
+  --cindor-range-progress-background: initial;
+  --cindor-range-thumb-size: initial;
+  --cindor-range-thumb-offset: initial;
+  --cindor-range-thumb-background: initial;
+  --cindor-range-thumb-shadow: initial;
+  --cindor-range-outline: initial;
+  --cindor-range-disabled-opacity: initial;
+}
+
+[data-theme='retro'],
+[data-theme='retro-light'] {
+  --cindor-alert-accent-width: 12px;
+  --cindor-spinner-size: 18px;
+  --cindor-spinner-radius: 0;
+  --cindor-spinner-border: 0;
+  --cindor-spinner-background: color-mix(in srgb, currentColor 14%, transparent);
+  --cindor-spinner-shadow: inset 0 0 0 2px currentColor;
+  --cindor-spinner-pixel: "";
+  --cindor-spinner-animation: none;
+  --cindor-range-appearance: none;
+  --cindor-range-height: 20px;
+  --cindor-range-background: transparent;
+  --cindor-range-cursor: pointer;
+  --cindor-range-track-height: 8px;
+  --cindor-range-border: 0;
+  --cindor-range-radius: 0;
+  --cindor-range-track-shadow: inset 0 0 0 2px currentColor;
+  --cindor-range-fill-size: 100% 100%;
+  --cindor-range-track-background: color-mix(in srgb, currentColor 16%, transparent);
+  --cindor-range-progress-background: currentColor;
+  --cindor-range-thumb-size: 18px;
+  --cindor-range-thumb-offset: -5px;
+  --cindor-range-thumb-background: var(--surface);
+  --cindor-range-thumb-shadow: inset 0 0 0 2px currentColor, 2px 2px 0 currentColor;
+  --cindor-range-outline: 2px solid var(--accent);
+  --cindor-range-disabled-opacity: 0.6;
+}
+
+:root,
+[data-theme='light'],
+[data-theme='dark'],
+[data-theme='retro-light'] {
+  --cindor-pixel-glow: none;
+}
+
+[data-theme='retro'] {
+  --cindor-pixel-glow: drop-shadow(0 0 4px currentColor);
+}
+
+:root,
+[data-theme='light'],
+[data-theme='retro-light'] {
+  --cindor-code-block-background: var(--surface-inverse);
+  --cindor-code-block-border-color: var(--border);
+  --cindor-code-block-color: var(--bg);
+  --cindor-json-viewer-background: var(--surface-inverse);
+  --cindor-json-viewer-border: var(--border);
+  --cindor-json-viewer-line-color: color-mix(in srgb, var(--border) 72%, transparent);
+}
+
+[data-theme='dark'],
+[data-theme='retro'] {
+  --cindor-code-block-background: var(--bg);
+  --cindor-code-block-border-color: var(--border-strong);
+  --cindor-code-block-color: var(--fg);
+  --cindor-json-viewer-background: var(--bg);
+  --cindor-json-viewer-border: var(--border-strong);
+  --cindor-json-viewer-line-color: color-mix(in srgb, var(--border-strong) 78%, transparent);
+}
+
 /* ============================================================
    LIGHT — warm cream
    ============================================================ */
@@ -171,7 +264,7 @@
 
   --fg: #0f0e0c;
   --fg-muted: #5e5a4e;
-  --fg-subtle: #878273;
+  --fg-subtle: #6e695c;
   --fg-faint: #b8b3a2;
   --fg-on-accent: #ffffff;
 
@@ -204,7 +297,7 @@
 
   --fg: #f3f1ec;
   --fg-muted: #b8b3a2;
-  --fg-subtle: #878273;
+  --fg-subtle: #a39e90;
   --fg-faint: #5e5a4e;
 
   --border: #2c2a26;
@@ -245,7 +338,7 @@
   /* Foreground — cool white with slight blue tint */
   --fg:        #e0e0ff;
   --fg-muted:  #9090cc;
-  --fg-subtle: #5050aa;
+  --fg-subtle: #8989c9;
   --fg-faint:  #30306a;
   --fg-on-accent: #000010;
 

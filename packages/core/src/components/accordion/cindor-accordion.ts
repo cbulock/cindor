@@ -32,7 +32,7 @@ export class CindorAccordion extends LitElement {
     }
 
     summary:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: inset var(--ring-focus);
     }
 

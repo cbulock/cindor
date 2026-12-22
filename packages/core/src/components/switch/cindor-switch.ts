@@ -97,7 +97,7 @@ export class CindorSwitch extends FormAssociatedElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.defaultChecked = this.hasAttribute("checked");
+    if (!this.hasUpdated) this.defaultChecked = this.checked;
   }
 
   checkValidity(): boolean {

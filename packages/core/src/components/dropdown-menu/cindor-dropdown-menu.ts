@@ -1,5 +1,6 @@
 import { css, html, LitElement } from "lit";
 
+import { floatingMenuStyles } from "../shared/control-styles.js";
 import { attachFloatingPosition } from "../shared/floating-position.js";
 import { bridgeNativeEvent } from "../shared/native-events.js";
 
@@ -23,28 +24,11 @@ export class CindorDropdownMenu extends LitElement {
       display: none;
     }
 
+    ${floatingMenuStyles}
+
     cindor-menu.menu {
-      position: fixed;
       max-height: calc(100vh - 16px);
       z-index: 20;
-      opacity: 0;
-      transform: translateY(-4px);
-    }
-
-    details[open] cindor-menu.menu {
-      animation: cindor-dropdown-menu-enter var(--duration-base) var(--ease-out) forwards;
-    }
-
-    @keyframes cindor-dropdown-menu-enter {
-      from {
-        opacity: 0;
-        transform: translateY(-4px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
     }
   `;
 

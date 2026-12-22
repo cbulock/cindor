@@ -66,7 +66,7 @@ describe("cindor-context-menu", () => {
     expect(wrapper.getAttribute("role")).toBeNull();
     expect(wrapper.getAttribute("tabindex")).toBeNull();
     expect(trigger.getAttribute("aria-haspopup")).toBe("menu");
-    expect(trigger.getAttribute("aria-controls")).toBeTruthy();
+    expect(trigger.hasAttribute("aria-controls")).toBe(false);
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
 
     trigger.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, composed: true, key: "Enter" }));
@@ -87,7 +87,7 @@ describe("cindor-context-menu", () => {
     expect(trigger.getAttribute("role")).toBe("button");
     expect(trigger.getAttribute("tabindex")).toBe("0");
     expect(trigger.getAttribute("aria-haspopup")).toBe("menu");
-    expect(trigger.getAttribute("aria-controls")).toBeTruthy();
+    expect(trigger.hasAttribute("aria-controls")).toBe(false);
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
 
     trigger.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, composed: true, key: "Enter" }));

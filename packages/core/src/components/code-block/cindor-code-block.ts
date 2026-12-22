@@ -6,31 +6,19 @@ export class CindorCodeBlock extends LitElement {
   static styles = css`
     :host {
       display: block;
-      --cindor-code-block-background: var(--surface-inverse);
-      --cindor-code-block-border-color: var(--border);
-      --cindor-code-block-color: var(--bg);
-      --cindor-code-block-font-family: var(--font-mono);
-      --cindor-code-block-font-weight: var(--weight-code);
-    }
-
-    :host-context([data-theme="dark"]),
-    :host-context([data-theme="retro"]) {
-      --cindor-code-block-background: var(--bg);
-      --cindor-code-block-border-color: var(--border-strong);
-      --cindor-code-block-color: var(--fg);
     }
 
     pre {
       margin: 0;
       padding: var(--space-4) var(--space-4) var(--space-3);
       overflow: auto;
-      border: 1px solid var(--cindor-code-block-border-color);
+      border: 1px solid var(--cindor-code-block-border-color, var(--border));
       border-radius: var(--radius-lg);
-      background: var(--cindor-code-block-background);
-      color: var(--cindor-code-block-color);
-      font-family: var(--cindor-code-block-font-family);
+      background: var(--cindor-code-block-background, var(--surface-inverse));
+      color: var(--cindor-code-block-color, var(--bg));
+      font-family: var(--cindor-code-block-font-family, var(--font-mono));
       font-size: var(--text-code-block-size);
-      font-weight: var(--cindor-code-block-font-weight);
+      font-weight: var(--cindor-code-block-font-weight, var(--weight-code));
       line-height: var(--leading-code);
       letter-spacing: var(--tracking-code);
     }

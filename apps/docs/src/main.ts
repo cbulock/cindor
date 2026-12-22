@@ -926,8 +926,8 @@ function renderDocsHome(activeSectionId: string): string {
     <section class="hero" id="overview">
       <div class="hero-copy">
         <cindor-breadcrumbs>
-          <a href="${landingSiteUrl}">Cindor UI</a>
-          <a href="${getDocsSectionHref(activeSection.id)}">${activeSection.title}</a>
+          <li><a href="${landingSiteUrl}">Cindor UI</a></li>
+          <li><a href="${getDocsSectionHref(activeSection.id)}">${activeSection.title}</a></li>
         </cindor-breadcrumbs>
         <h1 class="hero-title">${headerTitleBySection[activeSection.id]}</h1>
         <p class="muted">
@@ -1549,9 +1549,9 @@ function renderComponentDetail(slug: string, componentPreviewReady: boolean): st
     <section class="component-page">
       <div class="component-page-header">
         <cindor-breadcrumbs>
-          <a href="${landingSiteUrl}">Cindor UI</a>
-          <a href="${getDocsSectionHref("components")}">Components</a>
-          <a href="${getComponentHref(doc.slug)}">${doc.title}</a>
+          <li><a href="${landingSiteUrl}">Cindor UI</a></li>
+          <li><a href="${getDocsSectionHref("components")}">Components</a></li>
+          <li><a href="${getComponentHref(doc.slug)}">${doc.title}</a></li>
         </cindor-breadcrumbs>
 
         <div class="component-page-copy">
@@ -2645,9 +2645,9 @@ function getUsageCode(doc: ComponentDoc): string {
       return `<cindor-badge tone="accent">Beta</cindor-badge>`;
     case "breadcrumbs":
       return `<cindor-breadcrumbs>
-  <a href="/">Home</a>
-  <a href="/docs">Docs</a>
-  <a href="/docs/components">Components</a>
+  <li><a href="/">Home</a></li>
+  <li><a href="/docs">Docs</a></li>
+  <li><a href="/docs/components">Components</a></li>
 </cindor-breadcrumbs>`;
     case "button":
       return `<cindor-button>Save changes</cindor-button>`;
@@ -2984,8 +2984,8 @@ function getUsageCode(doc: ComponentDoc): string {
     case "layout-header":
       return `<cindor-layout-header>
   <cindor-breadcrumbs>
-    <a href="/">Home</a>
-    <a href="/releases">Releases</a>
+    <li><a href="/">Home</a></li>
+    <li><a href="/releases">Releases</a></li>
   </cindor-breadcrumbs>
   <h2>Release overview</h2>
 </cindor-layout-header>`;
@@ -3043,7 +3043,7 @@ function getUsageCode(doc: ComponentDoc): string {
     case "otp-input":
       return `<cindor-form-field label="Verification code" description="Enter the six-digit code sent to your phone. Arrow keys move between characters."><cindor-otp-input name="code" required></cindor-otp-input></cindor-form-field>`;
     case "password-input":
-      return `<cindor-password-input value="supersecret"></cindor-password-input>`;
+      return `<cindor-password-input name="password" aria-label="Password" autocomplete="current-password"></cindor-password-input>`;
     case "page-header":
       return `<cindor-page-header
   eyebrow="Workspace"
@@ -3051,9 +3051,9 @@ function getUsageCode(doc: ComponentDoc): string {
   description="Track deployment health, incidents, and pending approvals."
 >
   <cindor-breadcrumbs slot="breadcrumbs">
-    <a href="/">Home</a>
-    <a href="/workspaces">Workspaces</a>
-    <a href="/releases">Releases</a>
+    <li><a href="/">Home</a></li>
+    <li><a href="/workspaces">Workspaces</a></li>
+    <li><a href="/releases">Releases</a></li>
   </cindor-breadcrumbs>
   <cindor-badge slot="meta" tone="accent">Production</cindor-badge>
   <cindor-button slot="actions">Deploy</cindor-button>
@@ -3076,6 +3076,7 @@ function getUsageCode(doc: ComponentDoc): string {
 </cindor-panel-inspector>`;
     case "popover":
       return `<cindor-popover open>
+  <cindor-button slot="trigger" type="button">More information</cindor-button>
   <p>Supplemental information anchored to a trigger.</p>
 </cindor-popover>`;
     case "progress":
@@ -3087,7 +3088,11 @@ function getUsageCode(doc: ComponentDoc): string {
   </cindor-card>
 </cindor-provider>`;
     case "radio":
-      return `<cindor-radio name="plan">Pro</cindor-radio>`;
+      return `<fieldset>
+  <legend>Plan</legend>
+  <cindor-radio name="plan" value="basic" required>Basic</cindor-radio>
+  <cindor-radio name="plan" value="pro">Pro</cindor-radio>
+</fieldset>`;
     case "range":
       return `<cindor-range min="0" max="100" value="40"></cindor-range>`;
     case "rating-input":
@@ -3648,8 +3653,8 @@ function getReactUsageMarkup(doc: ComponentDoc, componentName: string): string {
     case "layout-header":
       return `<${componentName}>
       <cindor-breadcrumbs>
-        <a href="/">Home</a>
-        <a href="/releases">Releases</a>
+        <li><a href="/">Home</a></li>
+        <li><a href="/releases">Releases</a></li>
       </cindor-breadcrumbs>
       <h2>Release overview</h2>
     </${componentName}>`;
@@ -3683,8 +3688,8 @@ function getReactUsageMarkup(doc: ComponentDoc, componentName: string): string {
       description="Track deployment health, incidents, and pending approvals."
     >
       <cindor-breadcrumbs slot="breadcrumbs">
-        <a href="/">Home</a>
-        <a href="/workspaces">Workspaces</a>
+        <li><a href="/">Home</a></li>
+        <li><a href="/workspaces">Workspaces</a></li>
       </cindor-breadcrumbs>
       <cindor-badge slot="meta" tone="accent">Production</cindor-badge>
       <cindor-button slot="actions">Deploy</cindor-button>
@@ -4022,8 +4027,8 @@ function getVueUsageMarkup(doc: ComponentDoc, componentName: string): string {
     case "layout-header":
       return `<${componentName}>
     <cindor-breadcrumbs>
-      <a href="/">Home</a>
-      <a href="/releases">Releases</a>
+      <li><a href="/">Home</a></li>
+      <li><a href="/releases">Releases</a></li>
     </cindor-breadcrumbs>
     <h2>Release overview</h2>
   </${componentName}>`;
@@ -4057,8 +4062,8 @@ function getVueUsageMarkup(doc: ComponentDoc, componentName: string): string {
     description="Track deployment health, incidents, and pending approvals."
   >
     <cindor-breadcrumbs slot="breadcrumbs">
-      <a href="/">Home</a>
-      <a href="/workspaces">Workspaces</a>
+      <li><a href="/">Home</a></li>
+      <li><a href="/workspaces">Workspaces</a></li>
     </cindor-breadcrumbs>
     <cindor-badge slot="meta" tone="accent">Production</cindor-badge>
     <cindor-button slot="actions">Deploy</cindor-button>

@@ -144,7 +144,7 @@ export class CindorEventCalendar extends LitElement {
     }
 
     .day:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
     }
 
@@ -214,7 +214,7 @@ export class CindorEventCalendar extends LitElement {
 
     .preview[data-tone="warning"] {
       background: color-mix(in srgb, var(--warning, #b45309) 14%, white);
-      color: var(--warning, #b45309);
+      color: color-mix(in srgb, var(--warning, #b45309) 40%, var(--fg));
     }
 
     .preview[data-tone="danger"] {
@@ -295,7 +295,7 @@ export class CindorEventCalendar extends LitElement {
     }
 
     button.agenda-event:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: var(--ring-focus);
     }
 
