@@ -1,5 +1,7 @@
 import { css, html, LitElement } from "lit";
 
+import { floatingMenuStyles } from "../shared/control-styles.js";
+
 /**
  * Right-click menu surface that composes Cindor menu primitives.
  *
@@ -19,31 +21,10 @@ export class CindorContextMenu extends LitElement {
       min-width: 0;
     }
 
+    ${floatingMenuStyles}
+
     .menu {
-      position: fixed;
       z-index: 30;
-      opacity: 0;
-      transform: translateY(-4px);
-    }
-
-    .menu[hidden] {
-      display: none;
-    }
-
-    :host([open]) .menu {
-      animation: cindor-context-menu-enter var(--duration-base) var(--ease-out) forwards;
-    }
-
-    @keyframes cindor-context-menu-enter {
-      from {
-        opacity: 0;
-        transform: translateY(-4px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
     }
   `;
 

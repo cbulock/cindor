@@ -32,6 +32,39 @@ try {
   }
 
   const cases = {
+    async "menu text stays fully opaque throughout opening"() {
+      await mount(`
+        <div style="--duration-base: 10s; --ease-out: linear">
+          <cindor-dropdown-menu open>
+            <span slot="trigger">Actions</span><cindor-menu-item>Edit</cindor-menu-item>
+          </cindor-dropdown-menu>
+          <cindor-context-menu open>
+            <button slot="trigger">Context</button><cindor-menu-item>Rename</cindor-menu-item>
+          </cindor-context-menu>
+          <cindor-split-button open>Save<cindor-menu-item slot="menu">Save as</cindor-menu-item></cindor-split-button>
+        </div>
+      `);
+      const menus = page.locator("cindor-menu.menu");
+      assert.equal(await menus.count(), 3);
+      // Seek to a partial frame so the check doesn't depend on when the runner takes its snapshot.
+      const opacity = await menus.evaluateAll(elements => elements.map(menu => {
+        for (const animation of menu.getAnimations()) {
+          animation.pause();
+          animation.currentTime = animation.effect.getTiming().duration * 0.55;
+        }
+        return getComputedStyle(menu).opacity;
+      }));
+      assert.deepEqual(opacity, ["1", "1", "1"]);
+      try {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        assert.deepEqual(await menus.evaluateAll(elements => elements.map(menu =>
+          [getComputedStyle(menu).opacity, getComputedStyle(menu).animationName]
+        )), [["1", "none"], ["1", "none"], ["1", "none"]]);
+      } finally {
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+      }
+    },
+
     async "theme tokens follow the nearest provider and preserve component overrides"() {
       const samples = `<cindor-alert>Update</cindor-alert><cindor-range></cindor-range>
         <cindor-code-block>let a = 1;</cindor-code-block><cindor-json-viewer></cindor-json-viewer>
